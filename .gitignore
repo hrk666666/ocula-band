@@ -1,0 +1,19 @@
+node_modules/
+dist/
+build/
+out/
+.build/
+*.rpk
+tests/_esm/
+__pycache__/
+*.pyc
+.DS_Store
+# 原厂版权素材与内置示例的大内容（不进仓库、不进 rpk）
+.excluded/
+src/common/ev/
+src/common/scn/
+src/common/ch/
+src/common/bg/
+src/common/sd/
+src/common/audio/
+src/common/game.txt

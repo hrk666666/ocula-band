@@ -1,0 +1,60 @@
+<script>
+import file from '@system.file'
+import router from '@system.router'
+import gamefile from './utils/gamefile.js'
+import InterHandshake from './utils/handshake.js'
+
+export default {
+  globalGameState: null,
+
+  onCreate() {
+    // 去 storage 化：兼容层与 gameStorage 全部落在可写区，
+    // 首次启动需先建目录。file.mkdir 的 recursive 参数为官方文档确认支持。
+    // 目录不存在时 file.readText 返回 301，utils/storage.js / gameStorage.js 均已兜底。
+    file.mkdir({
+      uri: 'internal://files/vn/kv/',
+      recursive: true,
+      complete: () => {
+        file.mkdir({ uri: 'internal://files/vn/g/', recursive: true, complete: () => {} })
+      }
+    })
+    this.setupInterconnect()
+    console.log('VN engine created')
+  },
+
+  /**
+   * 全局注册 interconnect 接收端（对齐电子书 yeyu-band/src/app.ux 的写法：
+   * 握手会话与文件模块都在应用级创建，页面只负责展示状态）。
+   * 只用官方 @system.interconnect 接口，模拟器无此能力时退化为空连接。
+   */
+  setupInterconnect() {
+    if (globalThis.conn) return
+    globalThis.conn = new InterHandshake()
+    globalThis.conn.setHandshakeListener(() => {
+      if (globalThis.__pushVisible__) return
+      router.push({
+        uri: 'pages/push',
+        fail: (data, code) => console.log('push page failed: ' + code)
+      })
+    })
+    globalThis.conn.setIncompatibleListener(() => {
+      if (globalThis.__pushVisible__) return
+      router.push({
+        uri: 'pages/push',
+        fail: (data, code) => console.log('push page failed: ' + code)
+      })
+    })
+    globalThis.connfile = globalThis.conn.register(gamefile)
+    // 手机端可能先建立连接再拉起本应用（此时不会再有 onopen 事件），主动发起一轮握手
+    setTimeout(() => {
+      if (globalThis.conn && typeof globalThis.conn.kick === 'function') {
+        globalThis.conn.kick()
+      }
+    }, 300)
+  },
+
+  onDestroy() {
+    console.log('VN engine destroyed')
+  }
+}
+</script>

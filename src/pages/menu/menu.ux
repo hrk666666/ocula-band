@@ -1,0 +1,410 @@
+<template>
+  <div class="page" @swipe="handleSwipe">
+    <!-- 药丸卡片列表（结构对齐电子书 o66 more 骨架） -->
+    <scroll scroll-y="true" class="list">
+      <div class="item" @click="routeContinue">
+        <text class="itemtext">从上次开始</text>
+        <image class="arrow" src="/common/images/enter.png"></image>
+      </div>
+      <div class="item" @click="routeGame">
+        <text class="itemtext">开始游戏</text>
+        <image class="arrow" src="/common/images/enter.png"></image>
+      </div>
+      <div class="item" @click="routeLoad">
+        <text class="itemtext">读取存档</text>
+        <image class="arrow" src="/common/images/enter.png"></image>
+      </div>
+      <div class="item" if="{{ hasAfterStory }}" @click="routeAfterStory">
+        <text class="itemtext">后日谈</text>
+        <image class="arrow" src="/common/images/enter.png"></image>
+      </div>
+      <div class="item" @click="routeSetting">
+        <text class="itemtext">系统设定</text>
+        <image class="arrow" src="/common/images/enter.png"></image>
+      </div>
+      <div class="item" @click="routeAbout">
+        <text class="itemtext">关于本篇</text>
+        <image class="arrow" src="/common/images/enter.png"></image>
+      </div>
+      <div class="item item-danger" @click="exitApp">
+        <text class="itemtext itemtext-danger">退出游戏</text>
+      </div>
+    </scroll>
+
+    <!-- 顶部装饰与时间（对齐电子书 o66 写法） -->
+    <img static src="/common/images/hd.png" class="hd" />
+    <text class="time">{{ nowTime }}</text>
+    <text static class="title">{{ gameTitle }}</text>
+
+    <!-- 确认弹窗 -->
+    <div class="confirm-overlay" if="{{ showConfirm }}">
+      <div class="confirm-dialog">
+        <text class="confirm-title">{{ confirmTitle }}</text>
+        <text class="confirm-message">{{ confirmMessage }}</text>
+        <div class="confirm-buttons">
+          <div class="confirm-btn confirm-btn-cancel" @click="cancelConfirm">
+            <text class="confirm-btn-text">取消</text>
+          </div>
+          <div class="confirm-btn confirm-btn-ok" @click="confirmOk">
+            <text class="confirm-btn-text">确定</text>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import router from "@system.router"
+import prompt from "@system.prompt"
+import storage from "../../utils/storage.js"
+import gameStorage from "../../utils/gameStorage.js"
+import {getBuiltinGame} from "../../utils/builtinGame.js"
+import {DEBUG, SETTINGS_KEY, AUTO_SAVE_KEY} from "../../common/constants.js"
+import {vibrateShort} from "../../common/vibrate.js"
+
+export default {
+  protected: {
+    gameId: null
+  },
+  data: {
+    gameTitle: "",
+    hasAfterStory: false,
+    isNavigating: false,
+    navTimer: null,
+    showConfirm: false,
+    confirmTitle: "",
+    confirmMessage: "",
+    nowTime: "00:00",
+    clockTimer: null,
+    settings: {
+      darkMode: false,
+      vibration: true
+    }
+  },
+
+  onInit() {
+    this.isNavigating = false
+    this.clearNavTimer()
+    this.updateTime()
+    this.clockTimer = setInterval(() => { this.updateTime() }, 1000)
+
+    // 多游戏：标题取游戏库记录；内置示例（__default__）不进库，读 /common/game.txt
+    const gid = this.gameId || '__default__'
+    gameStorage.getGames().then((games) => {
+      const hit = (games || []).find(g => g.id === gid)
+      const found = (hit && hit.title) || ''
+      if (found) {
+        this.gameTitle = found
+        return
+      }
+      return getBuiltinGame().then((builtin) => {
+        this.gameTitle = (builtin && builtin.id === gid && builtin.title) || ''
+      })
+    }).catch(() => {})
+
+    // 后日谈入口由内容包配置驱动（game.txt.afterStories），无后日谈的游戏不显示
+    gameStorage.getGameConfig(gid).then((cfg) => {
+      this.hasAfterStory = !!(cfg && Array.isArray(cfg.afterStories) && cfg.afterStories.length > 0)
+    }).catch(() => {})
+
+    storage.get({
+      key: SETTINGS_KEY,
+      success: (data) => {
+        if (data) {
+          try {
+            const parsed = JSON.parse(data)
+            Object.assign(this.settings, parsed)
+            if (DEBUG) console.log("[Index] 设置加载成功")
+          } catch (e) {}
+        }
+      }
+    })
+  },
+
+  onShow() {
+    this.isNavigating = false
+    this.clearNavTimer()
+  },
+
+  onDestroy() {
+    this.clearNavTimer()
+    if (this.clockTimer) {
+      clearInterval(this.clockTimer)
+      this.clockTimer = null
+    }
+  },
+
+  updateTime() {
+    const date = new Date()
+    let hours = date.getHours()
+    let minutes = date.getMinutes()
+    hours = hours < 10 ? "0" + hours : hours
+    minutes = minutes < 10 ? "0" + minutes : minutes
+    this.nowTime = hours + ":" + minutes
+  },
+
+  clearNavTimer() {
+    if (this.navTimer) {
+      clearTimeout(this.navTimer)
+      this.navTimer = null
+    }
+  },
+
+  vibrateIfEnabled() {
+    if (this.settings && this.settings.vibration === false) return
+    vibrateShort()
+  },
+
+  routeContinue() {
+    if (this.isNavigating) return
+    this.isNavigating = true
+    this.vibrateIfEnabled()
+
+    const done = () => {
+      this.navTimer = setTimeout(() => {
+        this.isNavigating = false
+      }, 2000)
+    }
+
+    // 去 storage 化：自动存档为独立的第 0 槽文件，按需读该槽即可
+    const gid = this.gameId || '__default__'
+    gameStorage.getSaveSlot(gid, 0).then((entry) => {
+      if (entry && entry.gameState) {
+        this.$app.$def.globalGameState = entry.gameState
+        router.push({uri: "/pages/game", params: { gameId: gid }})
+      } else {
+        prompt.showToast({message: "暂无自动存档"})
+      }
+      done()
+    }).catch(() => {
+      prompt.showToast({message: "暂无自动存档"})
+      done()
+    })
+  },
+
+  routeGame() {
+    this.showConfirmDialog("重开游戏", "此操作将覆盖自动存档和当前进度，确定继续？", () => {
+      if (this.isNavigating) return
+      this.isNavigating = true
+      this.vibrateIfEnabled()
+      router.push({uri: "/pages/game", params: { gameId: this.gameId || '__default__' }})
+      this.navTimer = setTimeout(() => { this.isNavigating = false }, 2000)
+    })
+  },
+
+  showConfirmDialog(title, message, action) {
+    this.confirmTitle = title
+    this.confirmMessage = message
+    this.confirmAction = action
+    this.showConfirm = true
+  },
+
+  cancelConfirm() {
+    this.showConfirm = false
+    this.confirmAction = null
+  },
+
+  confirmOk() {
+    this.showConfirm = false
+    const action = this.confirmAction
+    this.confirmAction = null
+    if (action) action()
+  },
+
+  routeLoad() {
+    if (this.isNavigating) return
+    this.isNavigating = true
+    this.vibrateIfEnabled()
+    router.push({uri: "/pages/data", params: { gameId: this.gameId || '__default__' }})
+    this.navTimer = setTimeout(() => { this.isNavigating = false }, 2000)
+  },
+
+  routeSetting() {
+    if (this.isNavigating) return
+    this.isNavigating = true
+    this.vibrateIfEnabled()
+    router.push({uri: "/pages/settings", params: { gameId: this.gameId || '__default__' }})
+    this.navTimer = setTimeout(() => { this.isNavigating = false }, 2000)
+  },
+
+  routeAfterStory() {
+    if (this.isNavigating) return
+    this.isNavigating = true
+    this.vibrateIfEnabled()
+    router.push({uri: "/pages/afterstory", params: { gameId: this.gameId || '__default__' }})
+    this.navTimer = setTimeout(() => { this.isNavigating = false }, 2000)
+  },
+
+  routeAbout() {
+    if (this.isNavigating) return
+    this.isNavigating = true
+    this.vibrateIfEnabled()
+    router.push({uri: "/pages/about"})
+    this.navTimer = setTimeout(() => { this.isNavigating = false }, 2000)
+  },
+
+  exitApp() {
+    this.vibrateIfEnabled()
+    try {
+      this.$app.exit()
+    } catch (e) {
+      prompt.showToast({message: "无法退出"})
+    }
+  },
+
+  handleSwipe() {}
+}
+</script>
+
+<style>
+.page {
+  width: 212px;
+  height: 520px;
+  background-color: #000000;
+}
+
+.hd {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 212px;
+  height: 102px;
+}
+
+.time {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  width: 212px;
+  line-height: 32px;
+  font-weight: bold;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+}
+
+.title {
+  position: absolute;
+  top: 36px;
+  left: 0;
+  width: 212px;
+  line-height: 42px;
+  font-weight: bold;
+  font-size: 26px;
+  color: #ffffff;
+  text-align: center;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+
+.list {
+  position: absolute;
+  top: 86px;
+  left: 12px;
+  width: 188px;
+  height: 420px;
+  flex-direction: column;
+}
+
+.item {
+  width: 188px;
+  height: 56px;
+  margin-bottom: 8px;
+  padding: 0 18px;
+  background-color: #262626;
+  border-radius: 26px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.itemtext {
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffffff;
+  lines: -1;
+}
+
+.arrow {
+  width: 24px;
+  height: 24px;
+}
+
+.item-danger {
+  background-color: rgba(255, 59, 48, 0.15);
+}
+
+.itemtext-danger {
+  color: #ff3b30;
+}
+
+.confirm-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 212px;
+  height: 520px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.7);
+  z-index: 999;
+}
+
+.confirm-dialog {
+  width: 184px;
+  background-color: #262626;
+  border-radius: 20px;
+  padding: 20px 16px;
+  align-items: center;
+}
+
+.confirm-title {
+  width: 100%;
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.confirm-message {
+  width: 100%;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.75);
+  text-align: center;
+  lines: -1;
+  line-height: 22px;
+  margin-bottom: 18px;
+}
+
+.confirm-buttons {
+  flex-direction: row;
+  justify-content: center;
+  width: 100%;
+}
+
+.confirm-btn {
+  flex: 1;
+  height: 42px;
+  margin: 0 5px;
+  border-radius: 21px;
+  justify-content: center;
+  align-items: center;
+}
+
+.confirm-btn-cancel {
+  background-color: #3a3a3a;
+}
+
+.confirm-btn-ok {
+  background-color: #0d6eff;
+}
+
+.confirm-btn-text {
+  font-size: 17px;
+  font-weight: bold;
+  color: #ffffff;
+}
+</style>
