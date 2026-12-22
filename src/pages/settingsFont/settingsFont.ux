@@ -1,0 +1,108 @@
+<import name="number" src="../../components/number_choose/number_choose"></import>
+<template>
+  <div class="page" style="flex-direction: column;">
+    <div class="item">
+      <text style="font-size: {{fontSize}}px;font-weight: {{bold ? 'bold' : 'normal'}};color: white;text-overflow: ellipsis;">
+        文本预览文本预览文本预览文本预览文本预览文本预览文本预览文本预览文本预览文本预览文本预览文本预览文本预览
+      </text>
+    </div>
+    <number style="position: absolute; bottom: 6px;" max.static="30" min.static="10" step.static="1" unit.static="px" value="{{fontSize}}" @change="change" name.static="当前字号"></number>
+    <img static src="/common/images/back.png" @click="back" style="position: absolute;left: 6px;top: 6px;width: 72px;height: 72px;"/>
+    <text style="position: absolute;left: 78px;top: 7px;width: 180px;line-height: 32px;font-weight:bold;font-size:24px;color:rgba(255,255,255,0.6);text-align:center;">
+      {{nowTime}}
+    </text>
+    <text static style="position: absolute;left: 78px;top: 35px;width: 180px;line-height: 42px;font-weight:bold;font-size:32px;color:white;text-align:center;">
+      显示字号
+    </text>
+  </div>
+</template>
+<script>
+import router from '@system.router'
+import storage from '../../utils/storage.js'
+import {SETTINGS_KEY} from '../../common/constants.js'
+
+export default {
+  private: {
+    fontSize: 22,
+    bold: true,
+    nowTime: "00:00",
+    timer: null
+  },
+  updateTime() {
+    const date = new Date();
+    let hours = date.getHours();
+    let minutes = date.getMinutes();
+    hours = hours < 10 ? '0' + hours : hours;
+    minutes = minutes < 10 ? '0' + minutes : minutes;
+    this.nowTime = `${hours}:${minutes}`;
+  },
+  onInit() {
+    this.updateTime();
+    this.timer = setInterval(() => {
+      this.updateTime();
+    }, 1000);
+    storage.get({
+      key: SETTINGS_KEY,
+      success: (data) => {
+        if (!data) return;
+        try {
+          const parsed = JSON.parse(data);
+          if (parsed.textSize) this.fontSize = parseInt(parsed.textSize);
+          this.bold = parsed.boldText !== false;
+        } catch (e) {}
+      }
+    })
+  },
+  onDestroy() {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  },
+  change(e) {
+    this.fontSize = e.detail.value;
+    this.save();
+  },
+  save() {
+    storage.get({
+      key: SETTINGS_KEY,
+      success: (data) => {
+        let settings = {};
+        try {
+          if (data) settings = JSON.parse(data);
+        } catch (e) {}
+        settings.textSize = this.fontSize;
+        storage.set({
+          key: SETTINGS_KEY,
+          value: JSON.stringify(settings)
+        });
+      }
+    })
+  },
+  back() {
+    this.save();
+    router.back();
+  }
+}
+</script>
+<style>
+.page {
+  width: 336px;
+  height: 480px;
+  background-color: #000000;
+}
+
+.item {
+  position: absolute;
+  left: 6px;
+  top: 86px;
+  width: 324px;
+  height: 308px;
+  border-radius: 36px;
+  flex-direction: column;
+  border: 3px solid #262626;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+</style>
