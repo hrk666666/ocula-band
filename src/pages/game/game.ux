@@ -1046,15 +1046,15 @@ function normalizeSave(s) {
 .page {
   flex-direction: column;
   position: absolute;
-  width: 336px;
-  height: 480px;
+  width: 432px;
+  height: 514px;
   background-color: #000000;
 }
 
 .bg-image {
   position: absolute;
-  width: 336px;
-  height: 480px;
+  width: 432px;
+  height: 514px;
   z-index: 1;
 }
 
@@ -1113,8 +1113,8 @@ function normalizeSave(s) {
 
 .sd-image {
   position: absolute;
-  width: 336px;
-  height: 480px;
+  width: 432px;
+  height: 514px;
   z-index: 1;
 }
 
@@ -1394,7 +1394,7 @@ function normalizeSave(s) {
 
 .confirm-dialog {
   width: 296px;
-  max-width: 300px;
+  max-width: 396px;
   background-color: #262626;
   border-radius: 20px;
   padding: 20px 16px;
