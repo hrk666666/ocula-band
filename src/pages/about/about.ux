@@ -1,93 +1,134 @@
 <template>
-  <div class="page" @swipe="swipeBack" @longpress="longPressBack">
-    <scroll scroll-y="true" class="list">
-      <!-- 应用信息卡片（对齐电子书 about 骨架） -->
-      <div class="card">
-        <div class="app-row">
-          <image class="app-icon" src="/common/logo.png"></image>
-          <div class="app-info">
-            <text class="app-name">目遇</text>
-            <text class="app-version">目遇之而成色 · v{{ appVersion }}</text>
-          </div>
-        </div>
-      </div>
+  <div class="page">
+    <scroll scroll-y="{{true}}" bounces="{{true}}" style="position: absolute;width: 432px;height: 514px;">
+      <img static src="/common/images/app_about.png" style="width: 100%;position: absolute;left: 48px;top: 40px;"/>
 
-      <!-- 信息列表 -->
-      <div class="card">
-        <text class="info-label">作者</text>
-        <text class="info-value">hrk_</text>
-      </div>
-      <div class="card">
-        <text class="info-label">协议</text>
-        <text class="info-value">GNU GPL v3.0</text>
-      </div>
-      <div class="card">
-        <text class="info-label">说明</text>
-        <text class="info-value">内容版权归原厂商（SAGA PLANETS）所有，请勿用于商业用途</text>
-      </div>
-
-      <!-- 返回存档 -->
-      <div class="card card-action" @click="routeLoad">
-        <text class="info-label">返回载入进度页</text>
-        <image class="arrow" src="/common/images/enter.png"></image>
-      </div>
+      <text style="position: absolute;left: 74px;top: 142px;width: 282px;height: 48px;font-size: 36px;font-weight: bold;color: #FFFFFF;">
+        目遇
+      </text>
+      <text style="position: absolute;left: 74px;top: 184px;width: 204px;height: 48px;font-size: 36px;font-weight: bold;color: rgba(255, 255, 255, 0.6);">
+        {{displayVersion}}
+      </text>
+      <text style="position: absolute;left: 74px;top: 226px;width: 282px;height: 36px;font-size: 24px;font-weight: bold;color: rgba(255, 255, 255, 0.4);">
+        {{versionType}}
+      </text>
     </scroll>
-
-    <!-- 顶部装饰与时间（对齐电子书 o66 写法） -->
-    <img static src="/common/images/hd.png" class="hd" />
-    <img static src="/common/images/back.png" class="back-btn" @click="swipeBack" />
-    <text class="time">{{ nowTime }}</text>
-    <text static class="title">关于</text>
+    <img static src="/common/images/hd.png" style="position: absolute;left: 0px;top: 0px;width: 432px;height: 102px;" />
+    <text style="position: absolute;left: 130px;top: 16px;width: 172px;line-height: 32px;font-weight:bold;font-size:24px;color:rgba(255,255,255,0.6);text-align:center;">{{nowTime}}</text>
+    <text static style="position: absolute;left: 130px;top: 46px;width: 172px;line-height: 42px;font-weight:bold;font-size:32px;color:white;text-align:center;">关于</text>
+    <img static src="/common/images/back.png" @click="back" style="position: absolute;left: 38px;top: 24px;width: 82px;height: 82px;"/>
   </div>
 </template>
 
 <script>
-import router from "@system.router"
-import manifest from "../../manifest.json"
-import {DEBUG} from "../../common/constants.js"
-import {vibrateShort} from "../../common/vibrate.js"
+import router from '@system.router'
+import app from '@system.app'
+import storage from '../../utils/storage.js'
 
 export default {
   private: {
-    appVersion: "",
-    nowTime: "00:00",
-    timer: null
+    nowTime: ':',
+    appName: '目遇',
+    appVer: '1.0.0',
+    displayVersion: '1.0.0',
+    versionType: '',
+    timer: null,
+    timeFormat: '24h'
   },
-
   onInit() {
-    this.appVersion = manifest.versionName
-    this.updateTime()
-    this.timer = setInterval(() => { this.updateTime() }, 1000)
+    this.loadTimeFormat();
+    const that = this;
+    this.timer = setInterval(function () {
+      that.updateTime();
+    }, 60000);
+    try {
+      this.appName = app.getInfo().name;
+      this.appVer = app.getInfo().versionName;
+    } catch (e) {}
+    this.parseVersion();
   },
-
+  onShow() {
+    this.updateTime();
+  },
   onDestroy() {
     if (this.timer) {
-      clearInterval(this.timer)
-      this.timer = null
+      clearInterval(this.timer);
+      this.timer = null;
     }
   },
-
+  back() {
+    router.back();
+  },
+  loadTimeFormat() {
+    storage.get({
+      key: 'EBOOK_TIME_FORMAT',
+      success: (data) => {
+        if (data) {
+          this.timeFormat = data;
+        }
+        this.updateTime();
+      },
+      fail: () => {
+        this.updateTime();
+      }
+    });
+  },
   updateTime() {
-    const date = new Date()
-    let hours = date.getHours()
-    let minutes = date.getMinutes()
-    hours = hours < 10 ? "0" + hours : hours
-    minutes = minutes < 10 ? "0" + minutes : minutes
-    this.nowTime = hours + ":" + minutes
+    const date = new Date();
+    let hours = date.getHours();
+    let minutes = date.getMinutes();
+    if (this.timeFormat === '12h') {
+      let ampm = hours >= 12 ? '下午' : '上午';
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      this.nowTime = `${ampm} ${hours}:${minutes}`;
+    } else {
+      hours = hours < 10 ? '0' + hours : hours;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      this.nowTime = `${hours}:${minutes}`;
+    }
   },
-
-  swipeBack() {
-    vibrateShort()
-    router.back()
-  },
-
-  longPressBack() {
-    if (DEBUG) router.back()
-  },
-
-  routeLoad() {
-    vibrateShort()
-    router.push({uri: "pages/data"})
+  parseVersion() {
+    const version = this.appVer;
+    const parts = version.split('.');
+    let mainVersion = '';
+    let versionTypeCode = '';
+    if (parts.length >= 3) {
+      mainVersion = parts.slice(0, 3).join('.');
+      if (parts.length > 3) {
+        versionTypeCode = parts[3];
+      } else if (parts[2].includes('RW') || parts[2].includes('BAND') || parts[2].includes('o62') || parts[2].includes('o66')) {
+        const thirdPart = parts[2];
+        if (thirdPart.includes('RW')) {
+          mainVersion = thirdPart.replace('RW', '');
+          versionTypeCode = 'RW';
+        } else if (thirdPart.includes('BAND10')) {
+          mainVersion = thirdPart.replace('BAND10', '');
+          versionTypeCode = 'BAND10';
+        } else if (thirdPart.includes('BAND')) {
+          mainVersion = thirdPart.replace('BAND', '');
+          versionTypeCode = 'BAND';
+        }
+      }
+    } else {
+      mainVersion = version;
+    }
+    this.displayVersion = mainVersion;
+    switch (versionTypeCode) {
+      case 'RW':
+        this.versionType = '红米手表版';
+        break;
+      case 'BAND10':
+        this.versionType = '米环10版';
+        break;
+      case 'BAND':
+        this.versionType = '米环Pro版';
+        break;
+      default:
+        this.versionType = '目遇手环版';
+        break;
+    }
   }
 }
 </script>
@@ -97,114 +138,5 @@ export default {
   width: 432px;
   height: 514px;
   background-color: #000000;
-}
-
-.hd {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 432px;
-  height: 102px;
-}
-
-.back-btn {
-  position: absolute;
-  left: 38px;
-  top: 24px;
-  width: 82px;
-  height: 82px;
-}
-
-.time {
-  position: absolute;
-  top: 16px;
-  left: 130px;
-  width: 172px;
-  line-height: 32px;
-  font-weight: bold;
-  font-size: 24px;
-  color: rgba(255, 255, 255, 0.6);
-  text-align: center;
-}
-
-.title {
-  position: absolute;
-  top: 46px;
-  left: 130px;
-  width: 172px;
-  line-height: 42px;
-  font-weight: bold;
-  font-size: 32px;
-  color: #ffffff;
-  text-align: center;
-}
-
-.list {
-  position: absolute;
-  top: 116px;
-  left: 12px;
-  width: 408px;
-  height: 422px;
-  flex-direction: column;
-}
-
-.card {
-  width: 408px;
-  margin-bottom: 8px;
-  padding: 14px 18px;
-  background-color: #262626;
-  border-radius: 20px;
-  flex-direction: column;
-}
-
-.app-row {
-  flex-direction: row;
-  align-items: center;
-}
-
-.app-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 24px;
-  margin-right: 14px;
-}
-
-.app-info {
-  flex: 1;
-  flex-direction: column;
-}
-
-.app-name {
-  font-size: 22px;
-  font-weight: bold;
-  color: #ffffff;
-}
-
-.app-version {
-  font-size: 16px;
-  color: rgba(255, 255, 255, 0.6);
-  margin-top: 2px;
-}
-
-.info-label {
-  font-size: 17px;
-  color: rgba(255, 255, 255, 0.5);
-  margin-bottom: 4px;
-}
-
-.info-value {
-  font-size: 19px;
-  color: #ffffff;
-}
-
-.card-action {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.arrow {
-  width: 24px;
-  height: 24px;
 }
 </style>

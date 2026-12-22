@@ -29,6 +29,9 @@
     },
     {
       "name": "system.device"
+    },
+    {
+      "name": "system.app"
     }
   ],
   "config": {
@@ -49,6 +52,15 @@
       },
       "pages/settings": {
         "component": "settings"
+      },
+      "pages/settingsFont": {
+        "component": "settingsFont"
+      },
+      "pages/settingsSpeed": {
+        "component": "settingsSpeed"
+      },
+      "pages/settingsAuto": {
+        "component": "settingsAuto"
       },
       "pages/data": {
         "component": "data"
