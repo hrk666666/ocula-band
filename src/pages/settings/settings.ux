@@ -1,116 +1,82 @@
 <template>
-  <div class="page" @swipe="handleSwipe">
-    <!-- 顶部装饰与时间（对齐电子书 o66 写法） -->
-    <img static src="/common/images/hd.png" class="hd" />
-    <img static src="/common/images/back.png" class="back-btn" @click="back" />
-    <text class="time">{{ nowTime }}</text>
-    <text static class="title">系统设定</text>
+  <div class="page" style="flex-direction: column;">
+    <list class="list">
+      <list-item class="item" @click="routerTo('settingsFont')" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>字号</text>
+          <text class="itemtext2" static>剧本文字大小</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:40px;height: 40px;" static/>
+      </list-item>
+      <list-item class="item" @click="routerTo('settingsSpeed')" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>文字速度</text>
+          <text class="itemtext2" static>逐字打印间隔</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:40px;height: 40px;" static/>
+      </list-item>
+      <list-item class="item" @click="routerTo('settingsAuto')" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>自动播放间隔</text>
+          <text class="itemtext2" static>自动翻句等待时间</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:40px;height: 40px;" static/>
+      </list-item>
+      <list-item class="item" @click="toggleBoldText" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>粗体字体</text>
+          <text class="itemtext2" static>开启粗体字体</text>
+        </div>
+        <img src="{{settings.boldText ? '/common/images/Switch_ON.png' : '/common/images/Switch_OFF.png'}}" style="width:60px;height: 42px;"/>
+      </list-item>
+      <list-item class="item" @click="toggleAutoSave" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>自动保存</text>
+          <text class="itemtext2" static>自动记录进度</text>
+        </div>
+        <img src="{{settings.autoSave ? '/common/images/Switch_ON.png' : '/common/images/Switch_OFF.png'}}" style="width:60px;height: 42px;"/>
+      </list-item>
+      <list-item class="item" @click="toggleKeepScreenOn" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>屏幕常亮</text>
+          <text class="itemtext2" static>游戏时保持亮屏</text>
+        </div>
+        <img src="{{settings.keepScreenOn ? '/common/images/Switch_ON.png' : '/common/images/Switch_OFF.png'}}" style="width:60px;height: 42px;"/>
+      </list-item>
+      <list-item class="item" @click="toggleLowBrightness" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>低亮度模式</text>
+          <text class="itemtext2" static>降低屏幕亮度</text>
+        </div>
+        <img src="{{settings.lowBrightness ? '/common/images/Switch_ON.png' : '/common/images/Switch_OFF.png'}}" style="width:60px;height: 42px;"/>
+      </list-item>
+      <list-item class="item" @click="toggleVibration" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>振动反馈</text>
+          <text class="itemtext2" static>操作时轻微振动</text>
+        </div>
+        <img src="{{settings.vibration ? '/common/images/Switch_ON.png' : '/common/images/Switch_OFF.png'}}" style="width:60px;height: 42px;"/>
+      </list-item>
+    </list>
 
-    <!-- 设置列表 -->
-    <scroll scroll-y="true" class="list">
-      <!-- 文字速度 -->
-      <div class="card">
-        <text class="card-label">文字速度</text>
-        <text class="card-value">{{ settings.textSpeed }}ms</text>
-      </div>
-      <slider
-        class="slider"
-        min="40"
-        max="100"
-        step="5"
-        value="{{ settings.textSpeed }}"
-        @change="changeTextSpeed"
-      ></slider>
-
-      <!-- 文字大小 -->
-      <div class="card">
-        <text class="card-label">文字大小</text>
-        <text class="card-value">{{ settings.textSize }}px</text>
-      </div>
-      <slider
-        class="slider"
-        min="10"
-        max="30"
-        step="1"
-        value="{{ settings.textSize }}"
-        @change="changeTextSize"
-      ></slider>
-
-      <!-- 自动播放间隔 -->
-      <div class="card">
-        <text class="card-label">自动播放间隔</text>
-        <text class="card-value">{{ settings.autoPlayDelay }}ms</text>
-      </div>
-      <slider
-        class="slider"
-        min="500"
-        max="3000"
-        step="100"
-        value="{{ settings.autoPlayDelay }}"
-        @change="changeAutoPlayDelay"
-      ></slider>
-
-      <!-- 功能开关 -->
-      <div class="card switch-row" @click="toggleBoldText">
-        <text class="card-label">文字加粗</text>
-        <image class="switch-img" src="/common/images/{{ settings.boldText ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-      </div>
-      <div class="card switch-row" @click="toggleAutoSave">
-        <text class="card-label">自动保存</text>
-        <image class="switch-img" src="/common/images/{{ settings.autoSave ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-      </div>
-      <div class="card switch-row" @click="toggleKeepScreenOn">
-        <text class="card-label">屏幕常亮</text>
-        <image class="switch-img" src="/common/images/{{ settings.keepScreenOn ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-      </div>
-      <div class="card switch-row" @click="toggleLowBrightness">
-        <text class="card-label">低亮度模式</text>
-        <image class="switch-img" src="/common/images/{{ settings.lowBrightness ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-      </div>
-      <div class="card switch-row" @click="toggleVibration">
-        <text class="card-label">振动反馈</text>
-        <image class="switch-img" src="/common/images/{{ settings.vibration ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-      </div>
-    </scroll>
-
-    <!-- 底部操作栏 -->
-    <div class="footer">
-      <div class="footer-btn" @click="saveSettings">
-        <text class="footer-btn-text">保存</text>
-      </div>
-      <div class="footer-btn" @click="back">
-        <text class="footer-btn-text">返回</text>
-      </div>
-    </div>
-
-    <!-- 打字机预览 -->
-    <div class="preview-box">
-      <scroll scroll-y="true" class="preview-scroll" id="dialogueScroll">
-        <text
-          class="preview-text"
-          style="font-size: {{ settings.textSize }}px; line-height: {{ settings.textSize * 1.3 }}px; font-weight: {{ settings.boldText ? 'bold' : 'normal' }};"
-        >
-          {{ displayText }}
-        </text>
-      </scroll>
-    </div>
+    <img static src="/common/images/hd.png" style="position: absolute;left: 0px;top: 0px;width: 336px;height: 102px;" />
+    <img static src="/common/images/back.png" @click="back" style="position: absolute;left: 6px;top: 6px;width: 72px;height: 72px;" />
+    <text style="position: absolute;left: 78px;top: 7px;width: 180px;line-height: 32px;font-weight:bold;font-size:24px;color:rgba(255,255,255,0.6);text-align:center;">{{ nowTime }}</text>
+    <text static style="position: absolute;left: 78px;top: 35px;width: 180px;line-height: 42px;font-weight:bold;font-size:32px;color:white;text-align:center;">系统设定</text>
   </div>
 </template>
 
 <script>
 import router from "@system.router"
 import storage from "../../utils/storage.js"
-import {DEBUG, SETTINGS_KEY} from "../../common/constants.js"
+import {SETTINGS_KEY} from "../../common/constants.js"
 import {vibrateShort} from "../../common/vibrate.js"
 
 export default {
-  data: {
-    text: "「诅咒解开之后，那种事情应该也不会再发生了。」",
-    displayText: "",
-    currentCharIndex: 0,
+  private: {
     nowTime: "00:00",
-    clockTimer: null,
-
+    timer: null,
+    timeFormat: "24h",
     settings: {
       textSpeed: 40,
       textSize: 22,
@@ -118,39 +84,8 @@ export default {
       boldText: true,
       autoSave: true,
       keepScreenOn: false,
-      darkMode: false,
       lowBrightness: false,
       vibration: true
-    }
-  },
-
-  onInit() {
-    this.timer = null
-    this.updateTime()
-    this.clockTimer = setInterval(() => { this.updateTime() }, 1000)
-
-    storage.get({
-      key: SETTINGS_KEY,
-      success: (data) => {
-        if (data) {
-          try {
-            const parsed = JSON.parse(data)
-            Object.assign(this.settings, parsed)
-          } catch (e) {}
-        }
-        this.showTypeWriterEffect()
-      }
-    })
-  },
-
-  onDestroy() {
-    if (this.timer) {
-      clearTimeout(this.timer)
-      this.timer = null
-    }
-    if (this.clockTimer) {
-      clearInterval(this.clockTimer)
-      this.clockTimer = null
     }
   },
 
@@ -163,87 +98,77 @@ export default {
     this.nowTime = hours + ":" + minutes
   },
 
-  showTypeWriterEffect() {
-    if (this.timer) clearTimeout(this.timer)
+  onInit() {
+    this.updateTime()
+    this.timer = setInterval(() => { this.updateTime() }, 1000)
+    this.loadSettings()
+  },
 
-    if (this.currentCharIndex === 0) {
-      this.$element("dialogueScroll").scrollTo({ top: 0, behavior: "instant" })
-    }
+  onShow() {
+    this.loadSettings()
+  },
 
-    if (this.currentCharIndex < this.text.length) {
-      this.displayText += this.text.charAt(this.currentCharIndex)
-      this.currentCharIndex++
-
-      this.timer = setTimeout(() => {
-        this.showTypeWriterEffect()
-      }, this.settings.textSpeed)
-
-      if (this.currentCharIndex % 5 === 0 && this.displayText.length > 20) {
-        this.$element("dialogueScroll").scrollTo({ top: 9999, behavior: "instant" })
-      }
-    } else {
-      this.timer = setTimeout(() => {
-        this.currentCharIndex = 0
-        this.displayText = ""
-        this.showTypeWriterEffect()
-      }, 2000)
+  onDestroy() {
+    if (this.timer) {
+      clearInterval(this.timer)
+      this.timer = null
     }
   },
 
-  saveSettings() {
-    vibrateShort()
-    storage.set({
+  loadSettings() {
+    storage.get({
       key: SETTINGS_KEY,
-      value: JSON.stringify(this.settings),
-      success: () => { this.back() },
-      fail: () => {}
+      success: (data) => {
+        if (!data) return
+        try {
+          Object.assign(this.settings, JSON.parse(data))
+        } catch (e) {}
+      }
     })
   },
 
-  changeTextSpeed(e) {
-    const value = e.progress !== undefined ? e.progress : e.value
-    if (value !== undefined) this.settings.textSpeed = value
+  saveSettings() {
+    storage.set({
+      key: SETTINGS_KEY,
+      value: JSON.stringify(this.settings)
+    })
   },
 
-  changeTextSize(e) {
-    const value = e.progress !== undefined ? e.progress : e.value
-    if (value !== undefined) this.settings.textSize = value
-  },
-
-  changeAutoPlayDelay(e) {
-    const value = e.progress !== undefined ? e.progress : e.value
-    if (value !== undefined) this.settings.autoPlayDelay = value
+  routerTo(url) {
+    router.push({ uri: "/pages/" + url })
   },
 
   toggleBoldText() {
     this.settings.boldText = !this.settings.boldText
+    this.saveSettings()
     vibrateShort()
   },
 
   toggleAutoSave() {
     this.settings.autoSave = !this.settings.autoSave
+    this.saveSettings()
     vibrateShort()
   },
 
   toggleKeepScreenOn() {
     this.settings.keepScreenOn = !this.settings.keepScreenOn
+    this.saveSettings()
     vibrateShort()
   },
 
   toggleLowBrightness() {
     this.settings.lowBrightness = !this.settings.lowBrightness
+    this.saveSettings()
     vibrateShort()
   },
 
   toggleVibration() {
     this.settings.vibration = !this.settings.vibration
+    this.saveSettings()
     vibrateShort()
   },
 
-  handleSwipe() {},
-
   back() {
-    vibrateShort()
     router.back()
   }
 }
@@ -255,148 +180,44 @@ export default {
   height: 480px;
   background-color: #000000;
 }
-
-.hd {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 336px;
-  height: 102px;
-}
-
-.back-btn {
-  position: absolute;
-  left: 6px;
-  top: 6px;
-  width: 72px;
-  height: 72px;
-}
-
-.time {
-  position: absolute;
-  top: 7px;
-  left: 78px;
-  width: 180px;
-  line-height: 32px;
-  font-weight: bold;
-  font-size: 24px;
-  color: rgba(255, 255, 255, 0.6);
-  text-align: center;
-}
-
-.title {
-  position: absolute;
-  top: 35px;
-  left: 78px;
-  width: 180px;
-  line-height: 42px;
-  font-weight: bold;
-  font-size: 32px;
-  color: #ffffff;
-  text-align: center;
-}
-
 .list {
+  width: 336px;
+  height: 480px;
   position: absolute;
-  top: 86px;
-  left: 6px;
-  width: 324px;
-  height: 280px;
-  flex-direction: column;
+  top: 0px;
+  left: 0px;
+  padding: 86px 6px;
 }
-
-.card {
-  width: 324px;
-  min-height: 46px;
-  margin-bottom: 6px;
-  padding: 8px 14px;
-  background-color: #262626;
-  border-radius: 20px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.card-label {
-  font-size: 17px;
-  font-weight: bold;
-  color: #ffffff;
-  text-align: center;
-  lines: -1;
-}
-
-.card-value {
-  font-size: 15px;
-  color: rgba(255, 255, 255, 0.6);
-  text-align: center;
-  lines: -1;
-  margin-top: 2px;
-}
-
-.slider {
-  height: 28px;
-  width: 324px;
+.item {
+  width: 100%;
+  height: 112px;
+  padding: 14px 20px;
   margin-bottom: 8px;
-  selected-color: #0d6eff;
-  block-color: #0d6eff;
-  color: rgba(255, 255, 255, 0.3);
-}
-
-.switch-row {
-  margin-bottom: 6px;
-  flex-direction: row;
+  background-color: #262626;
+  border-radius: 36px;
+  align-items: center;
   justify-content: space-between;
 }
-
-.switch-img {
-  width: 48px;
-  height: 28px;
-}
-
-.footer {
-  position: absolute;
-  bottom: 118px;
-  left: 6px;
-  width: 324px;
-  flex-direction: row;
-  justify-content: center;
-}
-
-.footer-btn {
-  flex: 1;
-  height: 44px;
-  margin: 0 6px;
-  background-color: #0d6eff;
-  border-radius: 22px;
-  justify-content: center;
-  align-items: center;
-}
-
-.footer-btn-text {
-  font-size: 19px;
+.itemtext {
+  font-size: 32px;
+  line-height: 40px;
+  width: 100%;
   font-weight: bold;
-  color: #ffffff;
+  color: white;
+  text-overflow: ellipsis;
+  lines: 1;
 }
-
-.preview-box {
-  position: absolute;
-  bottom: 14px;
-  left: 6px;
-  width: 324px;
-  height: 96px;
-  background-color: #262626;
-  border-radius: 20px;
-  padding: 12px;
+.itemtext2 {
+  font-size: 20px;
+  font-weight: bold;
+  color: rgba(255,255,255,0.6);
+  text-overflow: ellipsis;
+  lines: 1;
 }
-
-.preview-scroll {
-  width: 100%;
+.item-content {
   height: 100%;
-}
-
-.preview-text {
-  width: 100%;
-  color: #ffffff;
-  text-align: left;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
 }
 </style>
