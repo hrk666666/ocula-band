@@ -26,7 +26,7 @@
   position: absolute;
   top: 68px;
   width: 100%;
-  font-weight: bold;
+  font-weight:bold;
   font-size: 42px;
   text-align: center;
 }
@@ -40,8 +40,20 @@
 }
 
 .page-title {
-  font-weight: bold;
+  font-weight:bold;
   font-size: 42px;
+}
+
+.preview-item {
+  position: absolute;
+  width: 400px;
+  height: 200px;
+  top: 140px;
+  left: 40px;
+  border-radius: 54px;
+  border: #262626 4px;
+  padding: 16px 20px;
+  flex-direction: column;
 }
 
 .list {
@@ -64,6 +76,10 @@
   align-items: center;
 }
 
+.item2 {
+	background-color: #0D6EFF !important;
+}
+
 .itemtext {
   width: 100%;
   font-size: 38px;
@@ -79,7 +95,7 @@
 }
 
 .arrow {
-  width: 48px;
+  width:48px;
   height: 48px;
 }
 
@@ -94,5 +110,5 @@
 }
 
 text {
-  color: white;
+  color:white;
 }

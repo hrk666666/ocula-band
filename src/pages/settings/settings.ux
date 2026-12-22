@@ -1,88 +1,57 @@
 <template>
-  <div class="page" @swipe="handleSwipe" style="flex-direction: column;">
+  <div class="page" style="flex-direction: column;">
     <list class="list">
-      <list-item type="title" class="page-title-item">
-        <text static class="page-title">系统设定</text>
+      <list-item class="page-title-item" type="title">
+        <text static class="page-title">
+          系统设定
+        </text>
       </list-item>
-
-      <list-item type="speed" class="item">
-        <div class="setting-row">
-          <text class="card-label">文字速度</text>
-          <text class="card-value">{{ settings.textSpeed }}ms</text>
-        </div>
-        <slider class="slider" min="40" max="100" step="5" value="{{ settings.textSpeed }}" @change="changeTextSpeed"></slider>
+      <list-item class="item" @click="routerTo('settingsFont')" type="item">
+        <text class="itemtext" static>字号</text>
+        <img src="/common/images/enter.png" class="arrow" static />
       </list-item>
-
-      <list-item type="size" class="item">
-        <div class="setting-row">
-          <text class="card-label">文字大小</text>
-          <text class="card-value">{{ settings.textSize }}px</text>
-        </div>
-        <slider class="slider" min="10" max="30" step="1" value="{{ settings.textSize }}" @change="changeTextSize"></slider>
+      <list-item class="item" @click="routerTo('settingsSpeed')" type="item">
+        <text class="itemtext" static>文字速度</text>
+        <img src="/common/images/enter.png" class="arrow" static />
       </list-item>
-
-      <list-item type="delay" class="item">
-        <div class="setting-row">
-          <text class="card-label">自动播放间隔</text>
-          <text class="card-value">{{ settings.autoPlayDelay }}ms</text>
-        </div>
-        <slider class="slider" min="500" max="3000" step="100" value="{{ settings.autoPlayDelay }}" @change="changeAutoPlayDelay"></slider>
+      <list-item class="item" @click="routerTo('settingsAuto')" type="item">
+        <text class="itemtext" static>自动播放间隔</text>
+        <img src="/common/images/enter.png" class="arrow" static />
       </list-item>
-
-      <list-item type="switch" class="item" @click="toggleBoldText">
-        <div class="switch-row">
-          <text class="card-label">文字加粗</text>
-          <image class="switch-img" src="/common/images/{{ settings.boldText ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-        </div>
+      <list-item class="item" @click="toggleBoldText" type="item">
+        <text class="itemtext" static>粗体字体</text>
+        <img src="{{settings.boldText ? '/common/images/Switch_ON.png' : '/common/images/Switch_OFF.png'}}" class="switch" />
       </list-item>
-      <list-item type="switch" class="item" @click="toggleAutoSave">
-        <div class="switch-row">
-          <text class="card-label">自动保存</text>
-          <image class="switch-img" src="/common/images/{{ settings.autoSave ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-        </div>
+      <list-item class="item" @click="toggleAutoSave" type="item">
+        <text class="itemtext" static>自动保存</text>
+        <img src="{{settings.autoSave ? '/common/images/Switch_ON.png' : '/common/images/Switch_OFF.png'}}" class="switch" />
       </list-item>
-      <list-item type="switch" class="item" @click="toggleKeepScreenOn">
-        <div class="switch-row">
-          <text class="card-label">屏幕常亮</text>
-          <image class="switch-img" src="/common/images/{{ settings.keepScreenOn ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-        </div>
+      <list-item class="item" @click="toggleKeepScreenOn" type="item">
+        <text class="itemtext" static>屏幕常亮</text>
+        <img src="{{settings.keepScreenOn ? '/common/images/Switch_ON.png' : '/common/images/Switch_OFF.png'}}" class="switch" />
       </list-item>
-      <list-item type="switch" class="item" @click="toggleLowBrightness">
-        <div class="switch-row">
-          <text class="card-label">低亮度模式</text>
-          <image class="switch-img" src="/common/images/{{ settings.lowBrightness ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-        </div>
+      <list-item class="item" @click="toggleLowBrightness" type="item">
+        <text class="itemtext" static>低亮度模式</text>
+        <img src="{{settings.lowBrightness ? '/common/images/Switch_ON.png' : '/common/images/Switch_OFF.png'}}" class="switch" />
       </list-item>
-      <list-item type="switch" class="item" @click="toggleVibration">
-        <div class="switch-row">
-          <text class="card-label">振动反馈</text>
-          <image class="switch-img" src="/common/images/{{ settings.vibration ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-        </div>
-      </list-item>
-
-      <list-item type="save" class="item" @click="saveSettings">
-        <text class="itemtext" style="text-align: center;">保存</text>
+      <list-item class="item" @click="toggleVibration" type="item">
+        <text class="itemtext" static>振动反馈</text>
+        <img src="{{settings.vibration ? '/common/images/Switch_ON.png' : '/common/images/Switch_OFF.png'}}" class="switch" />
       </list-item>
     </list>
 
-    <img static src="/common/images/more2.png" class="header-more" @click="back" />
+    <img static src="/common/images/more2.png" @click="back" class="header-more"/>
   </div>
 </template>
 
 <script>
 import router from "@system.router"
 import storage from "../../utils/storage.js"
-import {DEBUG, SETTINGS_KEY} from "../../common/constants.js"
+import {SETTINGS_KEY} from "../../common/constants.js"
 import {vibrateShort} from "../../common/vibrate.js"
 
 export default {
-  data: {
-    text: "「诅咒解开之后，那种事情应该也不会再发生了。」",
-    displayText: "",
-    currentCharIndex: 0,
-    nowTime: "00:00",
-    clockTimer: null,
-
+  private: {
     settings: {
       textSpeed: 40,
       textSize: 22,
@@ -90,154 +59,134 @@ export default {
       boldText: true,
       autoSave: true,
       keepScreenOn: false,
-      darkMode: false,
       lowBrightness: false,
       vibration: true
     }
   },
 
   onInit() {
-    this.timer = null
-    this.updateTime()
-    this.clockTimer = setInterval(() => { this.updateTime() }, 1000)
+    this.loadSettings()
+  },
 
+  onShow() {
+    this.loadSettings()
+  },
+
+  loadSettings() {
     storage.get({
       key: SETTINGS_KEY,
       success: (data) => {
-        if (data) {
-          try {
-            const parsed = JSON.parse(data)
-            Object.assign(this.settings, parsed)
-          } catch (e) {}
-        }
-        this.showTypeWriterEffect()
+        if (!data) return
+        try {
+          Object.assign(this.settings, JSON.parse(data))
+        } catch (e) {}
       }
     })
   },
 
-  onDestroy() {
-    if (this.timer) {
-      clearTimeout(this.timer)
-      this.timer = null
-    }
-    if (this.clockTimer) {
-      clearInterval(this.clockTimer)
-      this.clockTimer = null
-    }
-  },
-
-  updateTime() {
-    const date = new Date()
-    let hours = date.getHours()
-    let minutes = date.getMinutes()
-    hours = hours < 10 ? "0" + hours : hours
-    minutes = minutes < 10 ? "0" + minutes : minutes
-    this.nowTime = hours + ":" + minutes
-  },
-
-  showTypeWriterEffect() {},
-
   saveSettings() {
-    vibrateShort()
     storage.set({
       key: SETTINGS_KEY,
-      value: JSON.stringify(this.settings),
-      success: () => { this.back() },
-      fail: () => {}
+      value: JSON.stringify(this.settings)
     })
   },
 
-  changeTextSpeed(e) {
-    const value = e.progress !== undefined ? e.progress : e.value
-    if (value !== undefined) this.settings.textSpeed = value
-  },
-
-  changeTextSize(e) {
-    const value = e.progress !== undefined ? e.progress : e.value
-    if (value !== undefined) this.settings.textSize = value
-  },
-
-  changeAutoPlayDelay(e) {
-    const value = e.progress !== undefined ? e.progress : e.value
-    if (value !== undefined) this.settings.autoPlayDelay = value
+  routerTo(url) {
+    router.push({ uri: "/pages/" + url })
   },
 
   toggleBoldText() {
     this.settings.boldText = !this.settings.boldText
+    this.saveSettings()
     vibrateShort()
   },
 
   toggleAutoSave() {
     this.settings.autoSave = !this.settings.autoSave
+    this.saveSettings()
     vibrateShort()
   },
 
   toggleKeepScreenOn() {
     this.settings.keepScreenOn = !this.settings.keepScreenOn
+    this.saveSettings()
     vibrateShort()
   },
 
   toggleLowBrightness() {
     this.settings.lowBrightness = !this.settings.lowBrightness
+    this.saveSettings()
     vibrateShort()
   },
 
   toggleVibration() {
     this.settings.vibration = !this.settings.vibration
+    this.saveSettings()
     vibrateShort()
   },
 
-  handleSwipe() {},
-
   back() {
-    vibrateShort()
     router.back()
   }
 }
 </script>
+
 <style>
-@import '../../common/style.css';
-
+.page {
+  width: 480px;
+  height: 480px;
+  background-color: #000000;
+}
+.header-more {
+  position: absolute;
+  left: 211px;
+  top: 10px;
+  width: 58px;
+  height: 58px;
+}
+.page-title-item {
+  width: 100%;
+  height: 54px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 22px;
+}
+.page-title {
+  font-weight:bold;
+  font-size: 42px;
+  color: white;
+}
+.list {
+  width: 480px;
+  height: 480px;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  padding: 68px 32px 160px 32px;
+}
 .item {
-  height: 120px;
-  padding: 16px 32px;
+  width: 100%;
+  height: 110px;
+  padding: 30px 32px;
+  margin-bottom: 8px;
+  background-color: #262626;
   border-radius: 55px;
-}
-
-.setting-row {
-  width: 100%;
-  flex-direction: row;
+  justify-content: center;
   align-items: center;
-  justify-content: space-between;
 }
-
-.switch-row {
+.itemtext {
   width: 100%;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.card-label {
-  font-size: 30px;
+  font-size: 38px;
   font-weight: bold;
-  color: #ffffff;
+  color: white;
+  text-overflow: ellipsis;
+  lines: 1;
 }
-
-.card-value {
-  font-size: 24px;
-  color: #ffffff99;
+.arrow {
+  width: 48px;
+  height: 48px;
 }
-
-.slider {
-  width: 100%;
-  height: 40px;
-  selected-color: #0d6eff;
-  block-color: #0d6eff;
-  color: rgba(255, 255, 255, 0.3);
-}
-
-.switch-img {
+.switch {
   width: 88px;
   height: 50px;
 }

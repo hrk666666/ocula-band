@@ -1,288 +1,152 @@
 <template>
   <div class="page" style="flex-direction: column;">
-    <text static class="header-title">游戏同步</text>
+    <img static class="item" if="{{state == 'wait' || state == 'ready'}}" src="../../common/images/push_wait.png" style="position: absolute;left: 0px;top: 0px;width : 100%;height: 100%;" />
+    <img static class="item" if="{{state == 'upload' && state2 == 'ing'}}" src="../../common/images/push_ing.png" style="position: absolute;left: 0px;top: 0px;width : 100%;height: 100%;" />
+    <img static class="item" if="{{(state == 'upload' && state2 == 'error') || state == 'incompatible'}}" src="../../common/images/push_fail.png" style="position: absolute;left: 0px;top: 0px;width : 100%;height: 100%;" />
+    <img static class="item" if="{{state == 'upload' && state2 == 'succ'}}" src="../../common/images/push_succ.png" style="position: absolute;left: 0px;top: 0px;width : 100%;height: 100%;" />
 
-    <div class="content">
-      <div class="state-container" if="{{ view === 'wait' }}">
-        <img class="state-icon" src="/common/images/connect.png" />
-        <text class="state-title">等待手机连接</text>
-        <text class="state-desc">请在手机端打开配套客户端并保持蓝牙连接</text>
-      </div>
-
-      <div class="state-container" if="{{ view === 'ready' }}">
-        <img class="state-icon" src="/common/images/choose.png" />
-        <text class="state-title">已连接</text>
-        <text class="state-desc">请在手机端选择游戏并开始传输</text>
-      </div>
-
-      <div class="state-container" if="{{ view === 'transfer' }}">
-        <text class="state-title">{{ fileName }}</text>
-        <text class="state-desc">{{ savedCount }} / {{ totalCount }} 个文件</text>
-        <div class="progress-track">
-          <div class="progress-fill" style="{{ fillStyle }}"></div>
-        </div>
-        <text class="state-desc">{{ percent }}%</text>
-      </div>
-
-      <div class="state-container" if="{{ view === 'done' }}">
-        <img class="state-icon" src="/common/images/succ.png" />
-        <text class="state-title">同步完成</text>
-        <text class="state-desc">{{ fileName }} 已可游玩</text>
-      </div>
-
-      <div class="state-container" if="{{ view === 'partial' }}">
-        <img class="state-icon" src="/common/images/error.png" />
-        <text class="state-title">传输未完成</text>
-        <text class="state-desc">{{ errorMsg }}</text>
-      </div>
-
-      <div class="state-container" if="{{ view === 'error' }}">
-        <img class="state-icon" src="/common/images/error.png" />
-        <text class="state-title">同步中断</text>
-        <text class="state-desc">{{ errorMsg }}</text>
-      </div>
-
-      <div class="state-container" if="{{ view === 'incompatible' }}">
-        <img class="state-icon" src="/common/images/error.png" />
-        <text class="state-title">版本不兼容</text>
-        <text class="state-desc">{{ errorMsg }}</text>
-      </div>
+    <div static class="item" if="{{state == 'wait'}}" style="position: absolute; width: 416px; left: 32px;top: 185px;height: 110px;border-radius: 55px;justify-content: center;align-items: center;background-color: #262626b2;">
+      <text static style="text-align: center;font-weight:bold;font-size: 38px;">等待连接手机</text>
+    </div>
+    <div static class="item" if="{{state == 'ready'}}" style="position: absolute; width: 416px; left: 32px;top: 185px;height: 110px;border-radius: 55px;justify-content: center;align-items: center;background-color: #262626b2;">
+      <text static style="text-align: center;font-weight:bold;font-size: 38px;">等待传输游戏</text>
     </div>
 
-    <text class="footer-text">{{ storageText }}</text>
-    <img static src="/common/images/more2.png" class="header-more" @click="goBack" />
+    <div class="item" if="{{state == 'upload'}}" style="position: absolute; width: 416px; left: 32px;top: 185px;height: 110px;border-radius: 55px;justify-content: center;align-items: center;background-color: #262626b2;">
+      <text style="font-size: 38px;font-weight:bold;color: {{textColor}};">正在传输</text>
+      <text style="font-size: 38px;font-weight:bold;color: {{percentColor}};left: 12px;">{{persent}}%</text>
+    </div>
+
+    <div class="item" if="{{state == 'incompatible'}}" style="position: absolute; width: 416px; left: 32px;top: 185px;height: 110px;border-radius: 55px;justify-content: center;align-items: center;background-color: #262626b2;">
+      <text style="text-align: center;font-weight:bold;font-size: 38px;color: #DD3636;">版本不兼容</text>
+    </div>
   </div>
 </template>
 
 <script>
-import device from '@system.device'
-import router from '@system.router'
-import { calculateStorageInfo } from '../../utils/storageUtils.js'
-import {vibrateShort} from '../../common/vibrate.js'
+import brightness from "@system.brightness"
 
 export default {
   private: {
-    view: 'wait',
-    fileName: '',
-    savedCount: 0,
-    totalCount: 0,
-    percent: 0,
-    fillStyle: 'width: 0%;',
-    errorMsg: '',
-    storageText: '',
-    timer: null
+    persent: 0,
+    state: 'wait',
+    state2: 'ing',
+    timer: null,
+    textColor: '',
+    percentColor: '#ffffff99'
+  },
+
+  updateConnState() {
+    if (this.state === "upload") return;
+    const conn = globalThis.conn;
+    if (!conn) return;
+    if (conn.incompatible) {
+      this.state = "incompatible";
+      return;
+    }
+    if (this.state === "incompatible") this.state = "wait";
+    const connected = !!(conn && conn.connected);
+    if (connected) {
+      this.state = "ready";
+    } else {
+      this.state = "wait";
+    }
   },
 
   onInit() {
-    this.bindConnfile()
-    this.refreshConn()
-    this.refreshStorage()
     this.timer = setInterval(() => {
-      this.refreshConn()
-    }, 1000)
+      this.updateConnState();
+    }, 1000);
+    this.updateConnState();
+
+    if (globalThis.conn) {
+      this.eventlistener = globalThis.conn.addEventListener((data) => {
+        if (data !== "open") {
+          if (this.state !== "upload") this.state = "wait";
+        }
+      });
+    }
+
+    if (globalThis.connfile) {
+      globalThis.connfile.setCallback((data) => {
+        if (!data) return;
+        switch (data.msg) {
+          case "start":
+          case "progress":
+            this.state = "upload";
+            this.state2 = "ing";
+            this.persent = Math.floor(Number(data.percent) || 0);
+            this.textColor = '';
+            this.percentColor = '#ffffff99';
+            break;
+          case "error":
+          case "partial":
+            if (this.state === "upload") {
+              this.state2 = "error";
+              this.textColor = '#DD3636';
+              this.percentColor = '#DD3636';
+            } else {
+              this.updateConnState();
+            }
+            break;
+          case "success":
+            if (this.state === "upload") {
+              this.state2 = "succ";
+            }
+            break;
+          case "cancel":
+            this.state = "ready";
+            break;
+          default:
+            break;
+        }
+      });
+    }
   },
 
   onShow() {
-    globalThis.__pushVisible__ = true
-    this.bindConnfile()
-    this.refreshConn()
-    this.refreshStorage()
+    brightness.setKeepScreenOn({
+      keepScreenOn: true,
+    });
+    this.updateConnState();
   },
 
   onHide() {
-    globalThis.__pushVisible__ = false
+    brightness.setKeepScreenOn({
+      keepScreenOn: false,
+    });
   },
 
   onDestroy() {
-    globalThis.__pushVisible__ = false
     if (this.timer) {
-      clearInterval(this.timer)
-      this.timer = null
+      clearInterval(this.timer);
+      this.timer = null;
     }
-    if (globalThis.connfile) {
-      globalThis.connfile.setCallback(() => {})
+    if (globalThis.conn && this.eventlistener !== undefined) {
+      globalThis.conn.removeEventListener(this.eventlistener);
     }
-  },
-
-  /**
-   * 接收模块回调：只在未处于传输结束时切换视图，避免握手后的 state 抖动。
-   */
-  bindConnfile() {
-    const connfile = globalThis.connfile
-    if (!connfile) return
-    connfile.setCallback((data) => {
-      if (!data) return
-      switch (data.msg) {
-        case 'start':
-          this.view = 'transfer'
-          this.fileName = data.filename || data.gameId || ''
-          this.savedCount = 0
-          this.totalCount = data.total || 0
-          this.setPercent(0)
-          break
-        case 'progress':
-          if (this.view !== 'transfer') this.view = 'transfer'
-          this.fileName = data.filename || this.fileName
-          this.savedCount = data.savedCount || 0
-          this.totalCount = data.totalCount || this.totalCount
-          this.setPercent(data.percent || 0)
-          break
-        case 'success':
-          this.view = 'done'
-          this.fileName = data.filename || this.fileName
-          this.savedCount = this.totalCount
-          this.setPercent(100)
-          break
-        case 'partial':
-          this.view = 'partial'
-          this.errorMsg = '还有文件未接收完，请重新连接后继续'
-          break
-        case 'cancel':
-          this.view = 'ready'
-          break
-        case 'error':
-          this.view = 'error'
-          this.errorMsg = data.error || '传输出错'
-          break
-        default:
-          break
-      }
-    })
-  },
-
-  setPercent(value) {
-    let p = Math.floor(Number(value) || 0)
-    if (p < 0) p = 0
-    if (p > 100) p = 100
-    this.percent = p
-    this.fillStyle = 'width: ' + p + '%;'
-  },
-
-  refreshConn() {
-    if (!globalThis.conn) return
-    const conn = globalThis.conn
-    if (conn.incompatible) {
-      const info = conn.incompatible
-      this.view = 'incompatible'
-      this.errorMsg = '手机端版本过低，需 ' + (info.needName || 'V26.4.3') + ' 及以上'
-      return
-    }
-    if (this.view === 'incompatible' && !conn.incompatible) {
-      this.view = conn.connected ? 'ready' : 'wait'
-      this.errorMsg = ''
-    }
-    if (this.view === 'transfer' || this.view === 'done' || this.view === 'partial') return
-    if (this.view === 'error') return
-    if (conn.connected) {
-      if (this.view === 'wait') this.view = 'ready'
-    } else if (this.view === 'ready') {
-      this.view = 'wait'
-    }
-  },
-
-  refreshStorage() {
-    device.getInfo({
-      success: (info) => {
-        const product = info ? info.product : null
-        device.getTotalStorage({
-          success: (total) => {
-            device.getAvailableStorage({
-              success: (avail) => {
-                const info2 = calculateStorageInfo(
-                  (total && total.totalStorage) || 0,
-                  (avail && avail.availableStorage) || 0,
-                  product
-                )
-                const mb = Math.floor(info2.actualAvailable / (1024 * 1024))
-                this.storageText = '可用空间 ' + (mb > 0 ? mb : 0) + ' MB'
-              },
-              fail: () => {}
-            })
-          },
-          fail: () => {}
-        })
-      },
-      fail: () => {}
-    })
-  },
-
-  goBack() {
-    vibrateShort()
-    router.back()
   }
 }
 </script>
 
 <style>
-@import '../../common/style.css';
-
-.content {
-  position: absolute;
-  top: 116px;
-  left: 0;
+.page {
   width: 480px;
-  height: 300px;
-  padding: 0 32px;
+  height: 480px;
+  background-color: #000000;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
 }
-
-.state-container {
+.item {
   width: 100%;
-  flex-direction: column;
-  align-items: center;
-}
-
-.state-icon {
-  width: 120px;
-  height: 120px;
-  margin-bottom: 20px;
-}
-
-.state-title {
-  width: 100%;
-  font-size: 34px;
-  font-weight: bold;
-  color: #ffffff;
-  text-align: center;
-  line-height: 44px;
-  margin-bottom: 14px;
-}
-
-.state-desc {
-  width: 100%;
-  font-size: 24px;
-  font-weight: bold;
-  color: #999999;
-  text-align: center;
-  line-height: 32px;
-  padding: 0 8px;
-}
-
-.progress-track {
-  width: 100%;
-  height: 14px;
-  margin-top: 12px;
+  height: 110px;
+  padding: 30px 32px;
   margin-bottom: 8px;
-  border-radius: 7px;
-  background-color: #2a2a2a;
-  flex-direction: row;
+  background-color: #262626;
+  border-radius: 55px;
+  justify-content: center;
+  align-items: center;
 }
-
-.progress-fill {
-  height: 14px;
-  border-radius: 7px;
-  background-color: #7c4dff;
-}
-
-.footer-text {
-  position: absolute;
-  bottom: 18px;
-  left: 0;
-  width: 480px;
-  font-size: 20px;
-  color: #666666;
-  text-align: center;
+text {
+  color: white;
 }
 </style>

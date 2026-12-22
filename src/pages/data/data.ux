@@ -1,49 +1,25 @@
 <template>
   <div class="page" style="flex-direction: column;">
     <list class="list">
-      <list-item type="title" class="page-title-item">
-        <text static class="page-title">{{ incomingState ? "保存进度" : "读取进度" }}</text>
+      <list-item class="page-title-item" type="title">
+        <text static class="page-title">
+          {{ incomingState ? "保存进度" : "读取进度" }}
+        </text>
       </list-item>
 
-      <!-- 自动存档槽 -->
-      <list-item type="auto" class="item" @click="handleAutoSlot">
-        <div if="{{ autoSaveEntry }}" class="card-content">
-          <div class="card-header-row">
-            <text class="card-title">自动存档</text>
-            <image class="status-icon" src="/common/images/succ.png"></image>
-          </div>
-          <text class="card-desc">{{ autoSaveEntry.preview }}</text>
-          <text class="card-date">{{ autoSaveEntry.date }}</text>
+      <list-item for="{{saves}}" class="item bookmark-item" type="save">
+        <div class="text-content" @click="handleClick($idx)">
+          <text class="itemtext" style="lines: 1;">{{$item.title}}</text>
+          <text class="itemtext2" style="lines: 1;">{{$item.subtitle}}</text>
         </div>
-        <div else class="card-empty">
-          <image class="empty-icon" src="/common/images/empty.png"></image>
-          <text class="empty-text">暂无自动存档</text>
+        <div class="button-container" if="{{$item.filled && !incomingState}}">
+          <img static src="/common/images/delete.png" @click="handleDelete($idx)" style="width: 80px; height: 80px;" />
         </div>
-      </list-item>
-
-      <!-- 手动存档槽 -->
-      <list-item type="save" for="{{ (index, item) in saves }}" class="item" @click="handleClick(index)" @longpress="handleDelete(index)">
-        <div if="{{ item }}" class="card-content">
-          <div class="card-header-row">
-            <text class="card-title">{{ item.chapterName }}</text>
-          </div>
-          <text class="card-desc">{{ item.preview }}</text>
-          <text class="card-date">{{ item.date }}</text>
-        </div>
-        <div else class="card-empty">
-          <image class="empty-icon" src="/common/images/plus.png"></image>
-          <text class="empty-text">空存档位</text>
-        </div>
-      </list-item>
-
-      <list-item type="back" class="item" @click="goBack">
-        <text class="itemtext" style="text-align: center;">返回</text>
       </list-item>
     </list>
 
-    <img static src="/common/images/more2.png" class="header-more" @click="goBack" />
+    <img static src="/common/images/set.png" @click="back" class="header-more"/>
 
-    <!-- 确认弹窗 -->
     <div class="confirm-overlay" if="{{ showConfirm }}">
       <div class="confirm-dialog">
         <text class="confirm-title">{{ confirmTitle }}</text>
@@ -62,11 +38,9 @@
 </template>
 
 <script>
-import storage from "../../utils/storage.js"
 import gameStorage from "../../utils/gameStorage.js"
 import router from "@system.router"
 import prompt from "@system.prompt"
-import {SAVE_KEY, AUTO_SAVE_KEY} from "../../common/constants.js"
 import {vibrateShort} from "../../common/vibrate.js"
 
 export default {
@@ -76,14 +50,11 @@ export default {
   },
 
   private: {
-    saves: [null, null, null, null, null, null, null, null],
+    saves: [],
     incomingState: null,
-    autoSaveEntry: null,
     showConfirm: false,
     confirmTitle: "",
-    confirmMessage: "",
-    nowTime: "00:00",
-    timer: null
+    confirmMessage: ""
   },
 
   onInit() {
@@ -95,95 +66,89 @@ export default {
         this.incomingState = null
       }
     }
-    this.updateTime()
-    this.timer = setInterval(() => { this.updateTime() }, 1000)
     this.initData()
   },
 
-  onDestroy() {
-    if (this.timer) {
-      clearInterval(this.timer)
-      this.timer = null
-    }
-  },
-
-  updateTime() {
-    const date = new Date()
-    let hours = date.getHours()
-    let minutes = date.getMinutes()
-    hours = hours < 10 ? "0" + hours : hours
-    minutes = minutes < 10 ? "0" + minutes : minutes
-    this.nowTime = hours + ":" + minutes
+  onShow() {
+    this.initData()
   },
 
   initData() {
-    // 存档布局 v2：列表只读 s/index.json（槽元信息，<1KB），加载时才读目标槽文件
     const gid = this.gameId || '__default__'
     gameStorage.getSaveIndex(gid).then((arr) => {
+      const rows = []
       for (let i = 0; i < 8; i++) {
-        if (arr[i]) this.saves.splice(i, 1, arr[i])
+        const entry = arr && arr[i] ? arr[i] : null
+        const name = i === 0 ? "自动存档" : "存档 " + i
+        if (entry) {
+          rows.push({
+            filled: true,
+            slot: i,
+            title: name + (entry.chapterName ? " · " + entry.chapterName : ""),
+            subtitle: (entry.preview || "") + " | " + (entry.date || "")
+          })
+        } else {
+          rows.push({
+            filled: false,
+            slot: i,
+            title: name,
+            subtitle: i === 0 ? "暂无自动存档" : "空存档位"
+          })
+        }
       }
-      // 第 0 槽为自动存档
-      this.autoSaveEntry = arr[0] || null
-    }).catch(() => {})
+      this.saves = rows
+    }).catch(() => {
+      this.saves = []
+    })
   },
 
   handleClick(index) {
+    const item = this.saves[index]
+    if (!item) return
     vibrateShort()
     if (this.incomingState) {
-      this.doSave(index)
-    } else if (this.saves[index]) {
-      this.doLoad(index)
+      if (item.slot === 0) {
+        prompt.showToast({message: "自动存档不可手动覆盖"})
+        return
+      }
+      this.doSave(item.slot)
+    } else if (item.filled) {
+      this.doLoad(item.slot)
     } else {
       prompt.showToast({message: "存档位为空"})
     }
   },
 
-  handleAutoSlot() {
-    vibrateShort()
-    if (this.incomingState) {
-      prompt.showToast({message: "自动存档不可手动覆盖"})
-    } else if (this.autoSaveEntry) {
-      this.doLoadAuto()
-    } else {
-      prompt.showToast({message: "暂无自动存档"})
-    }
-  },
-
   doSave(index) {
     if (!this.incomingState) return
-
     const rawText = this.incomingState.fullText
     let previewContent = "..."
     if (rawText) {
       previewContent = rawText.length > 10 ? rawText.substring(0, 10) + "..." : rawText
     }
-
     const now = new Date()
     const month = now.getMonth() + 1
     const day = now.getDate()
     const hour = now.getHours().toString().padStart(2, "0")
     const min = now.getMinutes().toString().padStart(2, "0")
     const dateStr = `${month}/${day} ${hour}:${min}`
-
     const entry = {
       date: dateStr,
       chapterName: this.incomingState.chapterName,
       preview: previewContent,
       gameState: this.incomingState
     }
-
-    this.saves.splice(index, 1, entry)
-    if (index === 0) this.autoSaveEntry = entry
     gameStorage.setSaveSlot(this.gameId || '__default__', index, entry)
-      .then(() => prompt.showToast({message: "保存成功"}))
+      .then(() => {
+        prompt.showToast({message: "保存成功"})
+        this.initData()
+      })
       .catch(() => prompt.showToast({message: "保存失败"}))
   },
 
   doLoad(index) {
     this.showConfirmDialog("读取进度", "将覆盖自动存档和当前进度，确定继续？", () => {
       const gid = this.gameId || '__default__'
-      // 槽文件按需读取：列表只持有元信息，gameState 在这里才加载
       gameStorage.getSaveSlot(gid, index).then((entry) => {
         if (!entry || !entry.gameState) {
           prompt.showToast({message: "存档已损坏"})
@@ -199,31 +164,14 @@ export default {
     })
   },
 
-  doLoadAuto() {
-    this.showConfirmDialog("读取进度", "将覆盖当前进度，确定继续？", () => {
-      const gid = this.gameId || '__default__'
-      gameStorage.getSaveSlot(gid, 0).then((entry) => {
-        if (!entry || !entry.gameState) {
-          prompt.showToast({message: "自动存档已损坏"})
-          return
-        }
-        this.$app.$def.globalGameState = entry.gameState
-        router.replace({
-          uri: "pages/game",
-          params: { gameId: gid }
-        })
-      }).catch(() => prompt.showToast({message: "读取失败"}))
-    })
-  },
-
   handleDelete(index) {
     vibrateShort()
-    if (!this.saves[index]) return
+    const item = this.saves[index]
+    if (!item || !item.filled) return
     this.showConfirmDialog("删除存档", "确定要删除此存档吗？", () => {
-      this.saves.splice(index, 1, null)
-      if (index === 0) this.autoSaveEntry = null
-      gameStorage.deleteSaveSlot(this.gameId || '__default__', index).catch(() => {})
+      gameStorage.deleteSaveSlot(this.gameId || '__default__', item.slot).catch(() => {})
       prompt.showToast({message: "删除成功"})
+      this.initData()
     })
   },
 
@@ -246,106 +194,120 @@ export default {
     if (action) action()
   },
 
-  goBack() {
+  back() {
     vibrateShort()
     router.back()
   }
 }
 </script>
+
 <style>
-@import '../../common/style.css';
-
-.item {
-  height: 130px;
-  padding: 20px 32px;
-  border-radius: 55px;
-}
-
-.auto-card {
-  background-color: rgba(13, 110, 255, 0.12);
-}
-
-.card-content {
-  flex-direction: column;
-  width: 100%;
-}
-
-.card-header-row {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 4px;
-}
-
-.card-title {
-  font-size: 30px;
-  font-weight: bold;
-  color: #ffffff;
-}
-
-.status-icon {
-  width: 36px;
-  height: 36px;
-}
-
-.card-desc {
-  font-size: 24px;
-  color: rgba(255, 255, 255, 0.6);
-  lines: 1;
-  text-overflow: ellipsis;
-  line-height: 30px;
-}
-
-.card-date {
-  font-size: 20px;
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.card-empty {
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  height: 50px;
-}
-
-.empty-icon {
-  width: 32px;
-  height: 32px;
-  margin-right: 10px;
-}
-
-.empty-text {
-  font-size: 26px;
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.confirm-overlay {
-  position: absolute;
+.page {
   width: 480px;
   height: 480px;
-  background-color: rgba(0, 0, 0, 0.7);
+  background-color: #000000;
+}
+.header-more {
+  position: absolute;
+  left: 211px;
+  top: 10px;
+  width: 58px;
+  height: 58px;
+}
+.page-title-item {
+  width: 100%;
+  height: 54px;
   justify-content: center;
   align-items: center;
-  z-index: 999;
+  margin-bottom: 22px;
 }
-
-.confirm-dialog {
-  width: 400px;
+.page-title {
+  font-weight:bold;
+  font-size: 42px;
+  color: white;
+}
+.list {
+  width: 480px;
+  height: 480px;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  padding: 68px 32px 160px 32px;
+}
+.item {
+  width: 100%;
+  height: 110px;
+  padding: 30px 32px;
+  margin-bottom: 8px;
   background-color: #262626;
-  border-radius: 40px;
-  padding: 30px 24px;
+  border-radius: 55px;
+  justify-content: center;
   align-items: center;
 }
-
+.bookmark-item {
+  width: 418px;
+  height: 220px;
+  padding: 24px 36px;
+  border-radius: 54px;
+  flex-direction: column;
+}
+.text-content {
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: flex-start;
+  width: 100%;
+  flex: 1;
+  overflow: hidden;
+}
+.itemtext {
+  width: 100%;
+  font-size: 38px;
+  font-weight: bold;
+  color: white;
+  text-overflow: ellipsis;
+  lines: 1;
+}
+.itemtext2 {
+  color: #ffffff99;
+  font-size: 34px;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+.button-container {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  width: 100%;
+  margin-top: 16px;
+  flex-shrink: 0;
+}
+.confirm-overlay {
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: 480px;
+  height: 480px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.7);
+  z-index: 999;
+}
+.confirm-dialog {
+  width: 380px;
+  background-color: #262626;
+  border-radius: 44px;
+  padding: 28px 24px;
+  align-items: center;
+}
 .confirm-title {
   width: 100%;
-  font-size: 32px;
+  font-size: 34px;
   font-weight: bold;
   color: #ffffff;
   text-align: center;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
-
 .confirm-message {
   width: 100%;
   font-size: 26px;
@@ -353,34 +315,29 @@ export default {
   text-align: center;
   lines: -1;
   line-height: 34px;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
-
 .confirm-buttons {
   flex-direction: row;
   justify-content: center;
   width: 100%;
 }
-
 .confirm-btn {
   flex: 1;
-  height: 64px;
+  height: 72px;
   margin: 0 8px;
-  border-radius: 32px;
+  border-radius: 36px;
   justify-content: center;
   align-items: center;
 }
-
 .confirm-btn-cancel {
   background-color: #3a3a3a;
 }
-
 .confirm-btn-ok {
   background-color: #0d6eff;
 }
-
 .confirm-btn-text {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: bold;
   color: #ffffff;
 }

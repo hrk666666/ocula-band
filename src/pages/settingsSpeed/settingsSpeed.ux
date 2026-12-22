@@ -1,0 +1,104 @@
+<import name="number" src="../../components/number_choose/number_choose"></import>
+<template>
+  <div class="page" style="flex-direction: column;">
+
+    <div class="preview-item">
+      <text style="font-size: 30px;font-weight: bold;color: white;text-overflow: ellipsis;">
+        「诅咒解开之后，那种事情应该也不会再发生了。」
+      </text>
+    </div>
+    <number style="position: absolute; bottom: 28px; left: 112px;" max.static="100" min.static="20" step.static="5" value="{{textSpeed}}" @change="change" name.static="逐字间隔"></number>
+
+    <img static src="/common/images/set.png" @click="back" class="header-more"/>
+    <text static class="header-title">
+      文字速度
+    </text>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+import storage from '../../utils/storage.js'
+import {SETTINGS_KEY} from '../../common/constants.js'
+
+export default {
+  private: {
+    textSpeed: 40
+  },
+  onInit() {
+    storage.get({
+      key: SETTINGS_KEY,
+      success: (data) => {
+        if (!data) return;
+        try {
+          const parsed = JSON.parse(data);
+          if (parsed.textSpeed) this.textSpeed = parseInt(parsed.textSpeed);
+        } catch (e) {}
+      }
+    })
+  },
+  change(e) {
+    this.textSpeed = e.detail.value;
+    this.save();
+  },
+  save() {
+    storage.get({
+      key: SETTINGS_KEY,
+      success: (data) => {
+        let settings = {};
+        try {
+          if (data) settings = JSON.parse(data);
+        } catch (e) {}
+        settings.textSpeed = this.textSpeed;
+        storage.set({
+          key: SETTINGS_KEY,
+          value: JSON.stringify(settings)
+        });
+      }
+    })
+  },
+  back() {
+    this.save();
+    router.back();
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 480px;
+  height: 480px;
+  background-color: #000000;
+}
+.header-more {
+  position: absolute;
+  left: 211px;
+  top: 10px;
+  width: 58px;
+  height: 58px;
+}
+.header-title {
+  position: absolute;
+  top: 68px;
+  width: 100%;
+  font-weight:bold;
+  font-size: 42px;
+  text-align: center;
+}
+.preview-item {
+  position: absolute;
+  width: 400px;
+  height: 200px;
+  top: 140px;
+  left: 40px;
+  border-radius: 54px;
+  border: #262626 4px;
+  padding: 16px 20px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+text {
+  color:white;
+}
+</style>

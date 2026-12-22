@@ -1,89 +1,130 @@
 <template>
-  <div class="page" @swipe="swipeBack" @longpress="longPressBack" style="flex-direction: column;">
+  <div class="page" style="flex-direction: column">
     <list class="list">
-      <list-item type="title" class="page-title-item">
-        <text static class="page-title">关于</text>
+      <list-item class="page-title-item" type="title">
+        <text static class="page-title">
+          关于
+        </text>
       </list-item>
-
-      <!-- 应用信息 -->
-      <list-item type="app" class="item" style="flex-direction: row; justify-content: flex-start;">
-        <image class="app-icon" src="/common/logo.png"></image>
-        <div class="app-info">
-          <text class="app-name">目遇</text>
-          <text class="app-version">v{{ appVersion }}</text>
-        </div>
+      <list-item type="content" class="item center" style="width: 416px;height: 110px;">
+        <text style="font-size: 38px;font-weight:bold;">目遇</text>
+        <text style="font-size: 38px;font-weight:bold;color: #ffffff99;left: 12px;">{{displayVersion}}</text>
       </list-item>
-
-      <list-item type="info" class="item">
-        <text class="itemtext" style="text-align: center;">作者 hrk_</text>
+      <list-item style="height: 64px;" class="center" type="title">
+        <text static class="page-title" style="font-size: 38px;color: #ffffff99;">
+          开发者
+        </text>
       </list-item>
-      <list-item type="info" class="item">
-        <text class="itemtext" style="text-align: center;">GNU GPL v3.0</text>
+      <list-item type="content" class="item center" style="width: 416px;height: 110px;flex-direction: column;">
+        <text style="font-size: 38px;font-weight:bold;top: 5px;">hrk_</text>
       </list-item>
-      <list-item type="info" class="item" @click="routeLoad">
-        <text class="itemtext" style="text-align: center;">返回载入进度页</text>
+      <list-item style="height: 64px;" class="center" type="title">
+        <text static class="page-title" style="font-size: 38px;color: #ffffff99;">
+          协议
+        </text>
+      </list-item>
+      <list-item type="content" class="item center" style="width: 416px;height: 110px;flex-direction: column;">
+        <text style="font-size: 38px;font-weight:bold;top: 5px;">GNU GPL v3.0</text>
+      </list-item>
+      <list-item style="height: 64px;" class="center" type="title">
+        <text static class="page-title" style="font-size: 38px;color: #ffffff99;">
+          说明
+        </text>
+      </list-item>
+      <list-item type="content" class="item center" style="width: 416px;height: 278px;flex-direction: column;">
+        <text style="font-size: 30px;font-weight:bold;top: 5px;">内容版权归原厂商所有</text>
+        <text style="font-size: 30px;font-weight:bold;top: 5px;">请勿用于商业用途</text>
+        <text style="font-size: 30px;font-weight:bold;top: 5px;">{{ versionType }}</text>
       </list-item>
     </list>
 
-    <img static src="/common/images/more2.png" class="header-more" @click="swipeBack" />
+    <img static src="/common/images/set.png" @click="back" class="header-more"/>
   </div>
 </template>
 
 <script>
-import router from "@system.router"
-import manifest from "../../manifest.json"
-import {DEBUG} from "../../common/constants.js"
-import {vibrateShort} from "../../common/vibrate.js"
+import router from '@system.router'
+import app from '@system.app'
 
 export default {
   private: {
-    appVersion: ""
+    appVer: '26.12.22',
+    displayVersion: '26.12.22',
+    versionType: '目遇手环版'
   },
-
   onInit() {
-    this.appVersion = manifest.versionName
+    try {
+      this.appVer = app.getInfo().versionName;
+    } catch (e) {}
+    this.parseVersion();
   },
-
-  swipeBack() {
-    vibrateShort()
-    router.back()
+  parseVersion() {
+    const version = this.appVer;
+    const parts = version.split('.');
+    if (parts.length >= 3) {
+      this.displayVersion = parts.slice(0, 3).join('.');
+      if (parts.length > 3) {
+        this.versionType = '目遇手环版 · ' + parts[3];
+      }
+    } else {
+      this.displayVersion = version;
+    }
   },
-
-  longPressBack() {
-    if (DEBUG) router.back()
-  },
-
-  routeLoad() {
-    vibrateShort()
-    router.push({uri: "pages/data"})
+  back() {
+    router.back();
   }
 }
 </script>
 
 <style>
-@import '../../common/style.css';
-
-.app-icon {
-  width: 72px;
-  height: 72px;
-  border-radius: 36px;
-  margin-right: 20px;
-}
-
-.app-info {
-  flex: 1;
+.page {
+  width: 480px;
+  height: 480px;
+  background-color: #000000;
   flex-direction: column;
 }
-
-.app-name {
-  font-size: 38px;
-  font-weight: bold;
-  color: #ffffff;
+.center {
+  justify-content: center;
+  align-items: center;
 }
-
-.app-version {
-  font-size: 26px;
-  color: #ffffff99;
-  margin-top: 4px;
+.header-more {
+  position: absolute;
+  left: 211px;
+  top: 10px;
+  width: 58px;
+  height: 58px;
+}
+.page-title-item {
+  width: 100%;
+  height: 54px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 22px;
+}
+.page-title {
+  font-weight:bold;
+  font-size: 42px;
+  color: white;
+}
+.list {
+  width: 480px;
+  height: 480px;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  padding: 68px 32px 160px 32px;
+}
+.item {
+  width: 100%;
+  height: 110px;
+  padding: 30px 32px;
+  margin-bottom: 8px;
+  background-color: #262626;
+  border-radius: 55px;
+  justify-content: center;
+  align-items: center;
+}
+text {
+  color: white;
 }
 </style>

@@ -1,34 +1,38 @@
 <template>
   <div class="page" style="flex-direction: column;">
-    <list class="list">
-      <list-item type="title" class="page-title-item">
-        <text static class="page-title">游戏库</text>
+    <div if="{{games.length == 0}}" class="full">
+      <img static src="/common/images/empty.png" style="width: 160px; height: 160px; top: 104px; left: 160px;" />
+      <text static style="position: absolute; font-weight:bold; font-size:38px; text-align:center;top: 278px;width: 480px;">游戏库空空</text>
+
+      <div static class="item" @click="openSync" style="position: absolute; width: 256px; left: 112px;bottom: 28px;height: 92px;border-radius: 46px;justify-content: center;align-items: center;">
+        <text static style="text-align: center;font-weight:bold;">从手机导入</text>
+      </div>
+    </div>
+
+    <list class="list" if="{{games.length > 0}}">
+      <list-item class="page-title-item" type="title">
+        <text static class="page-title">
+          游戏库
+        </text>
       </list-item>
 
-      <!-- 空态 -->
-      <list-item type="empty" if="{{games.length === 0}}" class="empty-item">
-        <div class="empty-wrap">
-          <img static src="/common/images/empty.png" class="empty-img" />
-          <text static class="empty-title">游戏库空空</text>
-          <text static class="empty-hint">用手机端「传输」把游戏传进来</text>
+      <list-item type="game" for="{{visibleGames}}" class="item center" @click="openGame($item)">
+        <div class="text-content">
+          <text class="itemtext">{{$item.title}}</text>
+          <text class="itemtext2">{{$item.subtitle}}</text>
         </div>
       </list-item>
 
-      <!-- 书架列表：一项一部游戏，副标题显示上次进度 -->
-      <list-item type="game" for="{{games}}" class="item" @click="openGame($item)">
-        <text class="itemtext">{{$item.title}}</text>
-        <text class="itemtext2">{{$item.subtitle}}</text>
-      </list-item>
-
-      <!-- 设置入口 -->
-      <list-item type="more" class="item more-item" @click="routeSettings">
-        <text class="itemtext">设置</text>
-        <img static src="/common/images/enter.png" class="arrow" />
+      <list-item type="pagination" class="pagination-container" if="{{totalPages > 1}}">
+        <div class="pagination-controls">
+          <img src="/common/images/pre.png" if="{{currentPage > 0}}" @click="prevPage" class="pagination-button"/>
+          <text class="pagination-text">{{currentPage + 1}} / {{totalPages}}</text>
+          <img src="/common/images/next.png" if="{{currentPage < totalPages - 1}}" @click="nextPage" class="pagination-button"/>
+        </div>
       </list-item>
     </list>
 
-    <!-- 顶部居中返回（对齐电子书 o62 圆屏） -->
-    <img static src="/common/images/more2.png" class="header-more" @click="exitApp" />
+    <img static src="/common/images/more2.png" @click="routeSettings" class="header-more"/>
   </div>
 </template>
 
@@ -40,10 +44,15 @@ import {getBuiltinGame} from "../../utils/builtinGame.js"
 import {SETTINGS_KEY} from "../../common/constants.js"
 import {vibrateShort} from "../../common/vibrate.js"
 
+const PAGE_SIZE = 5
+
 export default {
-  data: {
+  private: {
     isNavigating: false,
     games: [],
+    visibleGames: [],
+    currentPage: 0,
+    totalPages: 1,
     settings: {
       vibration: true
     }
@@ -69,6 +78,7 @@ export default {
 
   onDestroy() {
     this.games = null
+    this.visibleGames = null
     global.runGC()
   },
 
@@ -88,7 +98,6 @@ export default {
         rows.push({ id: g.id, title: g.title || g.id, subtitle: info.subtitle, ts: info.ts })
       }
 
-      // 打包内置示例（/common 内容包）：始终在架，id 用 __default__（game.ux 资源根 = /common）
       const builtin = await getBuiltinGame()
       if (builtin && !rows.some(r => r.id === builtin.id)) {
         const info = await this.progressOf(builtin.id)
@@ -102,12 +111,15 @@ export default {
 
       rows.sort((a, b) => b.ts - a.ts)
       this.games = rows
+      this.currentPage = 0
+      this.loadPage(0)
     } catch (e) {
       this.games = []
+      this.visibleGames = []
+      this.totalPages = 1
     }
   },
 
-  /** 读单游戏进度并生成副标题（最近游玩排前的排序依据也在这里） */
   async progressOf(gameId) {
     try {
       const p = await gameStorage.getProgress(gameId)
@@ -117,19 +129,29 @@ export default {
         return { ts: p.ts, subtitle: scn ? scn + " · 第 " + line + " 行" : "第 " + line + " 行" }
       }
     } catch (e) {}
-    return { ts: 0, subtitle: "未开始" }
+    return { ts: 0, subtitle: "尚未开始" }
+  },
+
+  loadPage(page) {
+    const list = this.games || []
+    this.totalPages = Math.ceil(list.length / PAGE_SIZE) || 1
+    let safePage = Math.max(0, Math.min(page, this.totalPages - 1))
+    const start = safePage * PAGE_SIZE
+    this.visibleGames = list.slice(start, start + PAGE_SIZE)
+    this.currentPage = safePage
+  },
+
+  prevPage() {
+    if (this.currentPage > 0) this.loadPage(this.currentPage - 1)
+  },
+
+  nextPage() {
+    if (this.currentPage < this.totalPages - 1) this.loadPage(this.currentPage + 1)
   },
 
   vibrateIfEnabled() {
     if (this.settings && this.settings.vibration === false) return
     vibrateShort()
-  },
-
-  exitApp() {
-    this.vibrateIfEnabled()
-    try {
-      this.$app.exit()
-    } catch (e) {}
   },
 
   openGame(game) {
@@ -139,6 +161,11 @@ export default {
     this.vibrateIfEnabled()
     router.push({ uri: "/pages/menu", params: { gameId: game.id } })
     setTimeout(() => { this.isNavigating = false }, 1000)
+  },
+
+  openSync() {
+    this.vibrateIfEnabled()
+    router.push({ uri: "/pages/push" })
   },
 
   routeSettings() {
@@ -157,7 +184,14 @@ export default {
   height: 480px;
   background-color: #000000;
 }
-
+.center {
+  justify-content: center;
+  align-items: center;
+}
+.full {
+  width: 480px;
+  height: 480px;
+}
 .header-more {
   position: absolute;
   left: 211px;
@@ -165,16 +199,6 @@ export default {
   width: 58px;
   height: 58px;
 }
-
-.list {
-  width: 480px;
-  height: 480px;
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: 68px 32px 160px 32px;
-}
-
 .page-title-item {
   width: 100%;
   height: 54px;
@@ -182,13 +206,19 @@ export default {
   align-items: center;
   margin-bottom: 22px;
 }
-
 .page-title {
-  font-weight: bold;
+  font-weight:bold;
   font-size: 42px;
-  color: #ffffff;
+  color: white;
 }
-
+.list {
+  width: 480px;
+  height: 480px;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  padding: 68px 32px 160px 32px;
+}
 .item {
   width: 100%;
   height: 110px;
@@ -196,68 +226,52 @@ export default {
   margin-bottom: 8px;
   background-color: #262626;
   border-radius: 55px;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
 }
-
+.text-content {
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: flex-start;
+  width: 100%;
+  flex: 1;
+  overflow: hidden;
+}
 .itemtext {
   width: 100%;
   font-size: 38px;
   font-weight: bold;
-  color: #ffffff;
+  color: white;
   text-overflow: ellipsis;
   lines: 1;
 }
-
 .itemtext2 {
-  width: 100%;
   color: #ffffff99;
   font-size: 34px;
   lines: 1;
   text-overflow: ellipsis;
 }
-
-.arrow {
-  width: 48px;
-  height: 48px;
-}
-
-.more-item {
-  flex-direction: row;
-  justify-content: space-between;
-}
-
-.empty-item {
+.pagination-container {
   width: 100%;
-  height: 220px;
-}
-
-.empty-wrap {
-  width: 100%;
-  flex-direction: column;
+  height: 96px;
+  background-color: transparent;
   justify-content: center;
   align-items: center;
 }
-
-.empty-img {
-  width: 160px;
-  height: 160px;
+.pagination-controls {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 12px;
 }
-
-.empty-title {
-  line-height: 48px;
+.pagination-button {
+  width: 80px;
+  height: 80px;
+}
+.pagination-text {
+  font-size: 32px;
   font-weight: bold;
-  font-size: 38px;
-  color: #ffffff;
-  text-align: center;
-  margin-top: 12px;
-}
-
-.empty-hint {
-  line-height: 34px;
-  font-size: 24px;
-  color: #ffffff99;
-  text-align: center;
+  color: white;
 }
 </style>
