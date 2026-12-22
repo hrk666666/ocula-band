@@ -1,5 +1,7 @@
 <template>
   <div class="page">
+    <img static src="/common/images/hd.png" class="hd" />
+    <img static src="/common/images/back.png" class="back-btn" @click="goBack" />
     <text class="time">{{ nowTime }}</text>
     <text static class="title">游戏同步</text>
 
@@ -56,7 +58,9 @@
 
 <script>
 import device from '@system.device'
+import router from '@system.router'
 import { calculateStorageInfo } from '../../utils/storageUtils.js'
+import {vibrateShort} from '../../common/vibrate.js'
 
 export default {
   private: {
@@ -214,38 +218,59 @@ export default {
       },
       fail: () => {}
     })
+  },
+
+  goBack() {
+    vibrateShort()
+    router.back()
   }
 }
 </script>
 
 <style>
 .page {
-  width: 212px;
-  height: 520px;
+  width: 336px;
+  height: 480px;
   background-color: #000000;
   flex-direction: column;
 }
 
+.hd {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 336px;
+  height: 102px;
+}
+
+.back-btn {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 72px;
+  height: 72px;
+}
+
 .time {
   position: absolute;
-  top: 16px;
-  left: 0;
-  width: 212px;
+  top: 7px;
+  left: 78px;
+  width: 180px;
   line-height: 32px;
   font-weight: bold;
-  font-size: 18px;
+  font-size: 24px;
   color: rgba(255, 255, 255, 0.6);
   text-align: center;
 }
 
 .title {
   position: absolute;
-  top: 36px;
-  left: 0;
-  width: 212px;
+  top: 35px;
+  left: 78px;
+  width: 180px;
   line-height: 42px;
   font-weight: bold;
-  font-size: 26px;
+  font-size: 32px;
   color: #ffffff;
   text-align: center;
 }
@@ -254,7 +279,7 @@ export default {
   position: absolute;
   top: 86px;
   left: 0;
-  width: 212px;
+  width: 336px;
   height: 400px;
   padding: 0 16px;
   flex-direction: column;
@@ -314,7 +339,7 @@ export default {
   position: absolute;
   bottom: 12px;
   left: 0;
-  width: 212px;
+  width: 336px;
   font-size: 14px;
   color: #666666;
   text-align: center;

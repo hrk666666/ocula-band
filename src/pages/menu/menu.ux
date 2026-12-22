@@ -31,8 +31,9 @@
       </div>
     </scroll>
 
-    <!-- 顶部装饰与时间（对齐电子书 o66 写法） -->
+    <!-- 顶部装饰（对齐电子书 n67 方屏写法） -->
     <img static src="/common/images/hd.png" class="hd" />
+    <img static src="/common/images/back.png" class="back-btn" @click="goBack" />
     <text class="time">{{ nowTime }}</text>
     <text static class="title">{{ gameTitle }}</text>
 
@@ -253,14 +254,19 @@ export default {
     }
   },
 
+  goBack() {
+    vibrateShort()
+    router.back()
+  },
+
   handleSwipe() {}
 }
 </script>
 
 <style>
 .page {
-  width: 212px;
-  height: 520px;
+  width: 336px;
+  height: 480px;
   background-color: #000000;
 }
 
@@ -268,30 +274,38 @@ export default {
   position: absolute;
   top: 0;
   left: 0;
-  width: 212px;
+  width: 336px;
   height: 102px;
+}
+
+.back-btn {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 72px;
+  height: 72px;
 }
 
 .time {
   position: absolute;
-  top: 16px;
-  left: 0;
-  width: 212px;
+  top: 7px;
+  left: 78px;
+  width: 180px;
   line-height: 32px;
   font-weight: bold;
-  font-size: 18px;
+  font-size: 24px;
   color: rgba(255, 255, 255, 0.6);
   text-align: center;
 }
 
 .title {
   position: absolute;
-  top: 36px;
-  left: 0;
-  width: 212px;
+  top: 35px;
+  left: 78px;
+  width: 180px;
   line-height: 42px;
   font-weight: bold;
-  font-size: 26px;
+  font-size: 32px;
   color: #ffffff;
   text-align: center;
   lines: 1;
@@ -301,34 +315,34 @@ export default {
 .list {
   position: absolute;
   top: 86px;
-  left: 12px;
-  width: 188px;
-  height: 420px;
+  left: 6px;
+  width: 324px;
+  height: 380px;
   flex-direction: column;
 }
 
 .item {
-  width: 188px;
-  height: 56px;
+  width: 324px;
+  height: 112px;
   margin-bottom: 8px;
   padding: 0 18px;
   background-color: #262626;
-  border-radius: 26px;
+  border-radius: 36px;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
 }
 
 .itemtext {
-  font-size: 22px;
+  font-size: 32px;
   font-weight: bold;
   color: #ffffff;
   lines: -1;
 }
 
 .arrow {
-  width: 24px;
-  height: 24px;
+  width: 48px;
+  height: 48px;
 }
 
 .item-danger {
@@ -343,8 +357,8 @@ export default {
   position: absolute;
   top: 0;
   left: 0;
-  width: 212px;
-  height: 520px;
+  width: 336px;
+  height: 480px;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -353,7 +367,7 @@ export default {
 }
 
 .confirm-dialog {
-  width: 184px;
+  width: 300px;
   background-color: #262626;
   border-radius: 20px;
   padding: 20px 16px;
