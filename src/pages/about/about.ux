@@ -1,0 +1,201 @@
+<template>
+  <div class="page" @swipe="swipeBack" @longpress="longPressBack">
+    <scroll scroll-y="true" class="list">
+      <!-- 应用信息卡片（对齐电子书 about 骨架） -->
+      <div class="card">
+        <div class="app-row">
+          <image class="app-icon" src="/common/logo.png"></image>
+          <div class="app-info">
+            <text class="app-name">目遇</text>
+            <text class="app-version">目遇之而成色 · v{{ appVersion }}</text>
+          </div>
+        </div>
+      </div>
+
+      <!-- 信息列表 -->
+      <div class="card">
+        <text class="info-label">作者</text>
+        <text class="info-value">hrk_</text>
+      </div>
+      <div class="card">
+        <text class="info-label">协议</text>
+        <text class="info-value">GNU GPL v3.0</text>
+      </div>
+      <div class="card">
+        <text class="info-label">说明</text>
+        <text class="info-value">内容版权归原厂商（SAGA PLANETS）所有，请勿用于商业用途</text>
+      </div>
+
+      <!-- 返回存档 -->
+      <div class="card card-action" @click="routeLoad">
+        <text class="info-label">返回载入进度页</text>
+        <image class="arrow" src="/common/images/enter.png"></image>
+      </div>
+    </scroll>
+
+    <!-- 顶部装饰与时间（对齐电子书 o66 写法） -->
+    <img static src="/common/images/hd.png" class="hd" />
+    <text class="time">{{ nowTime }}</text>
+    <text static class="title">关于</text>
+  </div>
+</template>
+
+<script>
+import router from "@system.router"
+import manifest from "../../manifest.json"
+import {DEBUG} from "../../common/constants.js"
+import {vibrateShort} from "../../common/vibrate.js"
+
+export default {
+  private: {
+    appVersion: "",
+    nowTime: "00:00",
+    timer: null
+  },
+
+  onInit() {
+    this.appVersion = manifest.versionName
+    this.updateTime()
+    this.timer = setInterval(() => { this.updateTime() }, 1000)
+  },
+
+  onDestroy() {
+    if (this.timer) {
+      clearInterval(this.timer)
+      this.timer = null
+    }
+  },
+
+  updateTime() {
+    const date = new Date()
+    let hours = date.getHours()
+    let minutes = date.getMinutes()
+    hours = hours < 10 ? "0" + hours : hours
+    minutes = minutes < 10 ? "0" + minutes : minutes
+    this.nowTime = hours + ":" + minutes
+  },
+
+  swipeBack() {
+    vibrateShort()
+    router.back()
+  },
+
+  longPressBack() {
+    if (DEBUG) router.back()
+  },
+
+  routeLoad() {
+    vibrateShort()
+    router.push({uri: "pages/data"})
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 212px;
+  height: 520px;
+  background-color: #000000;
+}
+
+.hd {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 212px;
+  height: 82px;
+}
+
+.time {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  width: 212px;
+  line-height: 32px;
+  font-weight: bold;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+}
+
+.title {
+  position: absolute;
+  top: 36px;
+  left: 0;
+  width: 212px;
+  line-height: 42px;
+  font-weight: bold;
+  font-size: 26px;
+  color: #ffffff;
+  text-align: center;
+}
+
+.list {
+  position: absolute;
+  top: 86px;
+  left: 12px;
+  width: 188px;
+  height: 422px;
+  flex-direction: column;
+}
+
+.card {
+  width: 188px;
+  margin-bottom: 8px;
+  padding: 14px 18px;
+  background-color: #262626;
+  border-radius: 20px;
+  flex-direction: column;
+}
+
+.app-row {
+  flex-direction: row;
+  align-items: center;
+}
+
+.app-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  margin-right: 14px;
+}
+
+.app-info {
+  flex: 1;
+  flex-direction: column;
+}
+
+.app-name {
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.app-version {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 2px;
+}
+
+.info-label {
+  font-size: 17px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 4px;
+}
+
+.info-value {
+  font-size: 19px;
+  color: #ffffff;
+}
+
+.card-action {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.arrow {
+  width: 24px;
+  height: 24px;
+}
+</style>

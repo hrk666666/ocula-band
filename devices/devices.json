@@ -1,0 +1,73 @@
+{
+  "_doc": "六机型设备矩阵。designWidth 来源于 hrk666666/yeyu-band 六分支 manifest 实测（2026-12-18 经 GitHub API 核对），非推测。featureExtra 为该设备相对基线的额外声明；band 分支实测无 system.battery。",
+  "_base": {
+    "package": "com.hrk.vn.band",
+    "deviceTypeList": [
+      "watch"
+    ],
+    "features": [
+      "system.router",
+      "system.prompt",
+      "system.file",
+      "system.brightness",
+      "system.vibrator",
+      "system.interconnect",
+      "system.device"
+    ],
+    "minPlatformVersion": 1000
+  },
+  "devices": [
+    {
+      "id": "band",
+      "label": "小米手环 10 (192 方屏)",
+      "designWidth": 192,
+      "featureExtra": [],
+      "note": "实测分支无 system.battery；最小屏，UI 需最紧凑"
+    },
+    {
+      "id": "o66",
+      "label": "小米手环 8 Pro (212 长条屏)",
+      "designWidth": 212,
+      "featureExtra": [
+        "system.battery"
+      ],
+      "note": "官方文档：该机型不支持 media query，必须靠分支 + designWidth 适配"
+    },
+    {
+      "id": "n67",
+      "label": "REDMI Watch 4 (336 方屏)",
+      "designWidth": 336,
+      "featureExtra": [
+        "system.battery"
+      ],
+      "note": "官方文档：该机型不支持 media query；与 p67 同宽但 UI 独立"
+    },
+    {
+      "id": "p67",
+      "label": "REDMI Watch 5 / p67 (336 方屏)",
+      "designWidth": 336,
+      "featureExtra": [
+        "system.battery"
+      ],
+      "note": "与 n67 同 designWidth，页面 UI 各自独立开发"
+    },
+    {
+      "id": "rw",
+      "label": "Redmi Watch (432 方屏)",
+      "designWidth": 432,
+      "featureExtra": [
+        "system.battery"
+      ],
+      "note": "大屏，可容纳更多同屏元素"
+    },
+    {
+      "id": "o62",
+      "label": "小米手表 S3 / o62 (480 圆屏)",
+      "designWidth": 480,
+      "featureExtra": [
+        "system.battery"
+      ],
+      "note": "圆屏，需弧形安全区；designWidth 实测 480（非先前推测的 466）"
+    }
+  ]
+}
