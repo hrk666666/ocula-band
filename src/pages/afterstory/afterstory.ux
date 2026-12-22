@@ -1,36 +1,23 @@
 <template>
-  <div class="page">
-    <scroll scroll-y="true" class="list">
-      <!-- 后日谈列表（由内容包 game.txt.afterStories 驱动） -->
-      <div
-        class="card"
-        for="{{ (index, item) in afterStories }}"
-        @click="handlePick(index)"
-      >
-        <div class="card-content">
-          <div class="card-header-row">
-            <text class="card-title">{{ item.name }}</text>
-            <text class="card-state {{ isUnlocked(item) ? 'state-open' : 'state-lock' }}">{{ isUnlocked(item) ? '可阅读' : '未解锁' }}</text>
-          </div>
-          <text class="card-desc">通关「{{ item.unlock || item.name }}」后解锁后日谈章节</text>
-        </div>
-      </div>
-      <div class="card" if="{{ afterStories.length === 0 }}">
-        <div class="card-content">
-          <text class="card-desc">本作暂无后日谈</text>
-        </div>
-      </div>
-    </scroll>
+  <div class="page" style="flex-direction: column;">
+    <img if="{{afterStories.length == 0}}" static src="/common/images/empty.png" style="position: absolute;left: 58px;top: 186px;width: 92px;height: 92px;" />
+    <text if="{{afterStories.length == 0}}" static style="position: absolute;left: 0px;top: 289px;width: 212px;line-height: 42px;font-weight:bold;font-size:22px;color:white;text-align:center;">本作暂无后日谈</text>
 
-    <!-- 底部返回 -->
-    <div class="footer" @click="goBack">
-      <text class="footer-text">返回</text>
-    </div>
+    <list class="list" if="{{afterStories.length > 0}}">
+      <list-item class="item" for="{{afterStories}}" type="item" @click="handlePick($idx)">
+        <div class="item-content">
+          <text class="itemtext" style="lines: 1;">{{$item.name}}</text>
+          <text class="itemtext2" style="lines: 1;">{{isUnlocked($item) ? '已解锁 · 可阅读' : '通关「' + ($item.unlock || $item.name) + '」后解锁'}}</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
+      </list-item>
+    </list>
 
-    <!-- 顶部装饰与时间（对齐电子书 o66 写法） -->
-    <img static src="/common/images/hd.png" class="hd" />
-    <text class="time">{{ nowTime }}</text>
-    <text static class="title">后日谈</text>
+    <img static src="/common/images/hd.png" style="position: absolute;left: 0px;top: 0px;width: 212px;height: 82px;" />
+    <text style="position: absolute;top: 16px;width: 212px;line-height: 32px;font-weight:bold;font-size:18px;color:rgba(255,255,255,0.6);text-align:center;">
+      {{ nowTime }}
+    </text>
+    <text static style="position: absolute;top: 36px;width: 212px;line-height: 42px;font-weight:bold;font-size:26px;color:white;text-align:center;">后日谈</text>
   </div>
 </template>
 
@@ -46,7 +33,7 @@ export default {
   protected: {
     gameId: null
   },
-  data: {
+  private: {
     afterStories: [],
     clears: [],
     nowTime: "00:00",
@@ -129,7 +116,7 @@ export default {
     router.push({uri: "/pages/game", params: { gameId: this.gid() }})
   },
 
-  goBack() {
+  back() {
     vibrateShort()
     router.back()
   }
@@ -142,113 +129,43 @@ export default {
   height: 520px;
   background-color: #000000;
 }
-
-.hd {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 212px;
-  height: 82px;
-}
-
-.time {
-  position: absolute;
-  top: 16px;
-  left: 0;
-  width: 212px;
-  line-height: 32px;
-  font-weight: bold;
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.6);
-  text-align: center;
-}
-
-.title {
-  position: absolute;
-  top: 36px;
-  left: 0;
-  width: 212px;
-  line-height: 42px;
-  font-weight: bold;
-  font-size: 26px;
-  color: #ffffff;
-  text-align: center;
-}
-
 .list {
+  width: 212px;
+  height: 520px;
   position: absolute;
-  top: 86px;
-  left: 12px;
-  width: 188px;
-  height: 384px;
-  flex-direction: column;
+  top: 0px;
+  left: 0px;
+  padding: 86px 12px;
 }
-
-.card {
-  width: 188px;
-  min-height: 64px;
-  margin-bottom: 8px;
-  padding: 12px 16px;
-  background-color: #262626;
-  border-radius: 20px;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.card-content {
-  flex-direction: column;
+.item {
   width: 100%;
-}
-
-.card-header-row {
-  flex-direction: row;
+  height: 85px;
+  padding: 12px 18px;
+  margin-bottom: 8px;
+  background-color: #262626;
+  border-radius: 26px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 4px;
 }
-
-.card-title {
-  font-size: 19px;
+.itemtext {
+  font-size: 23px;
+  width: 100%;
   font-weight: bold;
-  color: #ffffff;
-}
-
-.card-state {
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.state-open {
-  color: #5ea8ff;
-}
-
-.state-lock {
-  color: rgba(255, 255, 255, 0.35);
-}
-
-.card-desc {
-  font-size: 16px;
-  color: rgba(255, 255, 255, 0.6);
-  lines: 2;
+  color: white;
   text-overflow: ellipsis;
-  line-height: 20px;
+  lines: 1;
 }
-
-.footer {
-  position: absolute;
-  bottom: 16px;
-  left: 12px;
-  width: 188px;
-  height: 48px;
-  background-color: #262626;
-  border-radius: 24px;
-  justify-content: center;
-  align-items: center;
-}
-
-.footer-text {
-  font-size: 21px;
+.itemtext2 {
+  font-size: 20px;
   font-weight: bold;
-  color: #ffffff;
+  color: rgba(255,255,255,0.6);
+  text-overflow: ellipsis;
+  lines: 1;
+}
+.item-content {
+  height: 100%;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
 }
 </style>

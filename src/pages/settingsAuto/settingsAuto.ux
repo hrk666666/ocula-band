@@ -1,0 +1,105 @@
+<import name="number" src="../../components/number_choose/number_choose"></import>
+<template>
+  <div class="page" style="flex-direction: column;">
+    <div class="item">
+      <text style="font-size: 22px;font-weight: bold;color: white;text-overflow: ellipsis;">
+        自动播放：每句文字显示完毕后等待该时间再进入下一句。
+      </text>
+    </div>
+    <number style="position: absolute; top: 365px;" max.static="3000" min.static="500" step.static="100" unit.static="ms" value="{{autoPlayDelay}}" @change="change" name.static="等待时间"></number>
+    <text style="position: absolute;top: 16px;width: 212px;line-height: 32px;font-weight:bold;font-size:18px;color:rgba(255,255,255,0.6);text-align:center;">
+      {{nowTime}}
+    </text>
+    <text static style="position: absolute;top: 36px;width: 212px;line-height: 42px;font-weight:bold;font-size:26px;color:white;text-align:center;">
+      自动播放间隔
+    </text>
+  </div>
+</template>
+<script>
+import router from '@system.router'
+import storage from '../../utils/storage.js'
+import {SETTINGS_KEY} from '../../common/constants.js'
+
+export default {
+  private: {
+    autoPlayDelay: 500,
+    nowTime: "00:00",
+    timer: null
+  },
+  updateTime() {
+    const date = new Date();
+    let hours = date.getHours();
+    let minutes = date.getMinutes();
+    hours = hours < 10 ? '0' + hours : hours;
+    minutes = minutes < 10 ? '0' + minutes : minutes;
+    this.nowTime = `${hours}:${minutes}`;
+  },
+  onInit() {
+    this.updateTime();
+    this.timer = setInterval(() => {
+      this.updateTime();
+    }, 1000);
+    storage.get({
+      key: SETTINGS_KEY,
+      success: (data) => {
+        if (!data) return;
+        try {
+          const parsed = JSON.parse(data);
+          if (parsed.autoPlayDelay) this.autoPlayDelay = parseInt(parsed.autoPlayDelay);
+        } catch (e) {}
+      }
+    })
+  },
+  onDestroy() {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  },
+  change(e) {
+    this.autoPlayDelay = e.detail.value;
+    this.save();
+  },
+  save() {
+    storage.get({
+      key: SETTINGS_KEY,
+      success: (data) => {
+        let settings = {};
+        try {
+          if (data) settings = JSON.parse(data);
+        } catch (e) {}
+        settings.autoPlayDelay = this.autoPlayDelay;
+        storage.set({
+          key: SETTINGS_KEY,
+          value: JSON.stringify(settings)
+        });
+      }
+    })
+  },
+  back() {
+    this.save();
+    router.back();
+  }
+}
+</script>
+<style>
+.page {
+  width: 212px;
+  height: 520px;
+  background-color: #000000;
+}
+
+.item {
+  position: absolute;
+  left: 4px;
+  top: 82px;
+  width: 204px;
+  height: 282px;
+  border-radius: 26px;
+  flex-direction: column;
+  border: 3px solid #262626;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+</style>
