@@ -1,23 +1,29 @@
 <template>
   <div class="page" style="flex-direction: column;">
-    <!-- 空态（对齐电子书 o66 首页） -->
-    <img if="{{games.length === 0}}" static src="/common/images/empty.png" class="empty-img" />
-    <text if="{{games.length === 0}}" static class="empty-title">游戏库空空</text>
-    <text if="{{games.length === 0}}" static class="empty-hint">用手机端「传输」把游戏传进来</text>
+    <img if="{{games.length == 0}}" static src="/common/images/empty.png" style="position: absolute;left: 50px;top: 186px;width: 92px;height: 92px;" />
+    <text if="{{games.length == 0}}" static style="position: absolute;left: 0px;top: 289px;width: 192px;line-height: 42px;font-weight:bold;font-size:22px;color:white;text-align:center;">游戏库空空</text>
 
-    <!-- 书架列表：一项一部游戏，副标题显示上次进度 -->
     <list class="list" if="{{games.length > 0}}">
-      <list-item type="game" for="{{games}}" class="item" @click="openGame($item)">
-        <text class="itemtext">{{$item.title}}</text>
-        <text class="itemtext2">{{$item.subtitle}}</text>
+      <list-item type="game" for="{{visibleGames}}" class="item" @click="openGame($item)">
+        <div class="item-content">
+          <text class="itemtext">{{$item.title}}</text>
+          <text class="itemtext2">{{$item.subtitle}}</text>
+        </div>
+      </list-item>
+
+      <list-item type="pagination" class="pagination-container" if="{{totalPages > 1}}">
+        <div class="pagination-controls">
+          <img src="/common/images/pre.png" if="{{currentPage > 0}}" @click="prevPage" class="pagination-button" />
+          <text class="pagination-text">{{currentPage + 1}} / {{totalPages}}</text>
+          <img src="/common/images/next.png" if="{{currentPage < totalPages - 1}}" @click="nextPage" class="pagination-button" />
+        </div>
       </list-item>
     </list>
 
-    <!-- 顶部装饰与时间（对齐电子书 o66 写法） -->
-    <img static src="/common/images/hd.png" class="hd" />
-    <text class="time">{{nowTime}}</text>
-    <text static class="shelf-title">游戏库</text>
-    <img static src="/common/images/more.png" class="more-btn" @click="routeSettings" />
+    <img static src="/common/images/hd.png" style="position: absolute;left: 0px;top: 0px;width: 192px;height: 102px;" />
+    <img static src="/common/images/more.png" @click="routeSettings" style="position: absolute;left: 59px;top: 418px;width: 72px;height: 72px;" />
+    <text style="position: absolute;top: 16px;width: 192px;line-height: 32px;font-weight:bold;font-size:18px;color:rgba(255,255,255,0.6);text-align:center;">{{nowTime}}</text>
+    <text static style="position: absolute;top: 36px;width: 192px;line-height: 42px;font-weight:bold;font-size:26px;color:white;text-align:center;">游戏库</text>
   </div>
 </template>
 
@@ -29,6 +35,8 @@ import {getBuiltinGame} from "../../utils/builtinGame.js"
 import {SETTINGS_KEY} from "../../common/constants.js"
 import {vibrateShort} from "../../common/vibrate.js"
 
+const PAGE_SIZE = 5
+
 export default {
   data: {
     nowTime: "00:00",
@@ -36,6 +44,9 @@ export default {
     timeFormat: "24h",
     isNavigating: false,
     games: [],
+    visibleGames: [],
+    currentPage: 0,
+    totalPages: 1,
     settings: {
       vibration: true
     }
@@ -70,6 +81,7 @@ export default {
       this.timer = null
     }
     this.games = null
+    this.visibleGames = null
     global.runGC()
   },
 
@@ -120,8 +132,12 @@ export default {
 
       rows.sort((a, b) => b.ts - a.ts)
       this.games = rows
+      this.currentPage = 0
+      this.loadPage(0)
     } catch (e) {
       this.games = []
+      this.visibleGames = []
+      this.totalPages = 1
     }
   },
 
@@ -135,7 +151,24 @@ export default {
         return { ts: p.ts, subtitle: scn ? scn + " · 第 " + line + " 行" : "第 " + line + " 行" }
       }
     } catch (e) {}
-    return { ts: 0, subtitle: "未开始" }
+    return { ts: 0, subtitle: "尚未开始" }
+  },
+
+  loadPage(page) {
+    const list = this.games || []
+    this.totalPages = Math.ceil(list.length / PAGE_SIZE) || 1
+    let safePage = Math.max(0, Math.min(page, this.totalPages - 1))
+    const start = safePage * PAGE_SIZE
+    this.visibleGames = list.slice(start, start + PAGE_SIZE)
+    this.currentPage = safePage
+  },
+
+  prevPage() {
+    if (this.currentPage > 0) this.loadPage(this.currentPage - 1)
+  },
+
+  nextPage() {
+    if (this.currentPage < this.totalPages - 1) this.loadPage(this.currentPage + 1)
   },
 
   vibrateIfEnabled() {
@@ -169,48 +202,14 @@ export default {
   height: 490px;
   background-color: #000000;
 }
-
-.hd {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 192px;
-  height: 102px;
-}
-
-.time {
-  position: absolute;
-  top: 16px;
-  left: 0;
-  width: 192px;
-  line-height: 32px;
-  font-weight: bold;
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.6);
-  text-align: center;
-}
-
-.shelf-title {
-  position: absolute;
-  top: 36px;
-  left: 0;
-  width: 192px;
-  line-height: 42px;
-  font-weight: bold;
-  font-size: 26px;
-  color: #ffffff;
-  text-align: center;
-}
-
 .list {
-  position: absolute;
-  top: 0;
-  left: 0;
   width: 192px;
   height: 490px;
-  padding: 86px 12px 96px 12px;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  padding: 86px 12px;
 }
-
 .item {
   width: 100%;
   height: 85px;
@@ -222,61 +221,50 @@ export default {
   justify-content: space-around;
   align-items: flex-start;
 }
-
-.itemtext {
+.item-content {
   width: 100%;
-  font-size: 23px;
-  font-weight: bold;
-  color: #ffffff;
-  lines: 1;
-  text-overflow: ellipsis;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: flex-start;
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
 }
-
-.itemtext2 {
+.itemtext {
+  font-size: 23px;
   width: 100%;
+  font-weight: bold;
+  color: white;
+  text-overflow: ellipsis;
+  lines: 1;
+}
+.itemtext2 {
   font-size: 20px;
   font-weight: bold;
   color: rgba(255, 255, 255, 0.6);
-  lines: 1;
   text-overflow: ellipsis;
+  lines: 1;
 }
-
-.empty-img {
-  position: absolute;
-  left: 50px;
-  top: 186px;
-  width: 92px;
-  height: 92px;
-}
-
-.empty-title {
-  position: absolute;
-  left: 0;
-  top: 289px;
-  width: 192px;
-  line-height: 42px;
-  font-weight: bold;
-  font-size: 22px;
-  color: #ffffff;
-  text-align: center;
-}
-
-.empty-hint {
-  position: absolute;
-  left: 0;
-  top: 333px;
-  width: 192px;
-  line-height: 24px;
-  font-size: 15px;
-  color: rgba(255, 255, 255, 0.5);
-  text-align: center;
-}
-
-.more-btn {
-  position: absolute;
-  left: 59px;
-  top: 418px;
-  width: 72px;
+.pagination-container {
+  width: 100%;
   height: 72px;
+  justify-content: center;
+  align-items: center;
+}
+.pagination-controls {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 6px;
+}
+.pagination-button {
+  width: 52px;
+  height: 52px;
+}
+.pagination-text {
+  font-size: 20px;
+  font-weight: bold;
+  color: white;
 }
 </style>

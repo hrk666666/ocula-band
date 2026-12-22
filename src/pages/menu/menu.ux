@@ -1,42 +1,63 @@
 <template>
-  <div class="page" @swipe="handleSwipe">
-    <!-- 药丸卡片列表（结构对齐电子书 o66 more 骨架） -->
-    <scroll scroll-y="true" class="list">
-      <div class="item" @click="routeContinue">
-        <text class="itemtext">从上次开始</text>
-        <image class="arrow" src="/common/images/enter.png"></image>
-      </div>
-      <div class="item" @click="routeGame">
-        <text class="itemtext">开始游戏</text>
-        <image class="arrow" src="/common/images/enter.png"></image>
-      </div>
-      <div class="item" @click="routeLoad">
-        <text class="itemtext">读取存档</text>
-        <image class="arrow" src="/common/images/enter.png"></image>
-      </div>
-      <div class="item" if="{{ hasAfterStory }}" @click="routeAfterStory">
-        <text class="itemtext">后日谈</text>
-        <image class="arrow" src="/common/images/enter.png"></image>
-      </div>
-      <div class="item" @click="routeSetting">
-        <text class="itemtext">系统设定</text>
-        <image class="arrow" src="/common/images/enter.png"></image>
-      </div>
-      <div class="item" @click="routeAbout">
-        <text class="itemtext">关于本篇</text>
-        <image class="arrow" src="/common/images/enter.png"></image>
-      </div>
-      <div class="item item-danger" @click="exitApp">
-        <text class="itemtext itemtext-danger">退出游戏</text>
-      </div>
-    </scroll>
+  <div class="page" style="flex-direction: column;">
+    <list class="list">
+      <list-item class="item" @click="routeContinue" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>从上次开始</text>
+          <text class="itemtext2" static>继续自动存档</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
+      </list-item>
+      <list-item class="item" @click="routeGame" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>开始游戏</text>
+          <text class="itemtext2" static>从头开始本篇</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
+      </list-item>
+      <list-item class="item" @click="routeLoad" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>读取存档</text>
+          <text class="itemtext2" static>管理手动存档</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
+      </list-item>
+      <list-item class="item" @click="routeAfterStory" type="item" if="{{ hasAfterStory }}">
+        <div class="item-content">
+          <text class="itemtext" static>后日谈</text>
+          <text class="itemtext2" static>通关后解锁章节</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
+      </list-item>
+      <list-item class="item" @click="routeSetting" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>系统设定</text>
+          <text class="itemtext2" static>文字与显示相关</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
+      </list-item>
+      <list-item class="item" @click="routeAbout" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>关于本篇</text>
+          <text class="itemtext2" static>关于目遇</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
+      </list-item>
+      <list-item class="item" @click="exitApp" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>退出游戏</text>
+          <text class="itemtext2" static>关闭手环端</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
+      </list-item>
+    </list>
 
-    <!-- 顶部装饰与时间（对齐电子书 o66 写法） -->
-    <img static src="/common/images/hd.png" class="hd" />
-    <text class="time">{{ nowTime }}</text>
-    <text static class="title">{{ gameTitle }}</text>
+    <img static src="/common/images/hd.png" style="position: absolute;left: 0px;top: 0px;width: 192px;height: 82px;" />
+    <text style="position: absolute;top: 16px;width: 192px;line-height: 32px;font-weight:bold;font-size:18px;color:rgba(255,255,255,0.6);text-align:center;">
+      {{ nowTime }}
+    </text>
+    <text static style="position: absolute;top: 36px;width: 192px;line-height: 42px;font-weight:bold;font-size:26px;color:white;text-align:center;">{{ gameTitle || '本篇' }}</text>
 
-    <!-- 确认弹窗 -->
     <div class="confirm-overlay" if="{{ showConfirm }}">
       <div class="confirm-dialog">
         <text class="confirm-title">{{ confirmTitle }}</text>
@@ -60,7 +81,7 @@ import prompt from "@system.prompt"
 import storage from "../../utils/storage.js"
 import gameStorage from "../../utils/gameStorage.js"
 import {getBuiltinGame} from "../../utils/builtinGame.js"
-import {DEBUG, SETTINGS_KEY, AUTO_SAVE_KEY} from "../../common/constants.js"
+import {DEBUG, SETTINGS_KEY} from "../../common/constants.js"
 import {vibrateShort} from "../../common/vibrate.js"
 
 export default {
@@ -78,7 +99,6 @@ export default {
     nowTime: "00:00",
     clockTimer: null,
     settings: {
-      darkMode: false,
       vibration: true
     }
   },
@@ -115,7 +135,7 @@ export default {
           try {
             const parsed = JSON.parse(data)
             Object.assign(this.settings, parsed)
-            if (DEBUG) console.log("[Index] 设置加载成功")
+            if (DEBUG) console.log("[Menu] 设置加载成功")
           } catch (e) {}
         }
       }
@@ -251,9 +271,7 @@ export default {
     } catch (e) {
       prompt.showToast({message: "无法退出"})
     }
-  },
-
-  handleSwipe() {}
+  }
 }
 </script>
 
@@ -263,86 +281,49 @@ export default {
   height: 490px;
   background-color: #000000;
 }
-
-.hd {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 192px;
-  height: 102px;
-}
-
-.time {
-  position: absolute;
-  top: 16px;
-  left: 0;
-  width: 192px;
-  line-height: 32px;
-  font-weight: bold;
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.6);
-  text-align: center;
-}
-
-.title {
-  position: absolute;
-  top: 36px;
-  left: 0;
-  width: 192px;
-  line-height: 42px;
-  font-weight: bold;
-  font-size: 26px;
-  color: #ffffff;
-  text-align: center;
-  lines: 1;
-  text-overflow: ellipsis;
-}
-
 .list {
+  width: 192px;
+  height: 490px;
   position: absolute;
-  top: 86px;
-  left: 12px;
-  width: 168px;
-  height: 390px;
-  flex-direction: column;
+  top: 0px;
+  left: 0px;
+  padding: 86px 12px;
 }
-
 .item {
-  width: 168px;
-  height: 56px;
+  width: 100%;
+  height: 85px;
+  padding: 12px 18px;
   margin-bottom: 8px;
-  padding: 0 18px;
   background-color: #262626;
   border-radius: 26px;
-  flex-direction: row;
   align-items: center;
   justify-content: space-between;
 }
-
 .itemtext {
-  font-size: 22px;
+  font-size: 21px;
+  width: 100%;
   font-weight: bold;
-  color: #ffffff;
-  lines: -1;
+  color: white;
+  text-overflow: ellipsis;
+  lines: 1;
 }
-
-.arrow {
-  width: 24px;
-  height: 24px;
+.itemtext2 {
+  font-size: 16px;
+  font-weight: bold;
+  color: rgba(255,255,255,0.6);
+  text-overflow: ellipsis;
+  lines: 1;
 }
-
-.item-danger {
-  background-color: rgba(255, 59, 48, 0.15);
+.item-content {
+  height: 100%;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
 }
-
-.itemtext-danger {
-  color: #ff3b30;
-}
-
 .confirm-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: 0px;
+  left: 0px;
   width: 192px;
   height: 490px;
   flex-direction: column;
@@ -351,24 +332,21 @@ export default {
   background-color: rgba(0, 0, 0, 0.7);
   z-index: 999;
 }
-
 .confirm-dialog {
-  width: 164px;
+  width: 184px;
   background-color: #262626;
   border-radius: 20px;
   padding: 20px 16px;
   align-items: center;
 }
-
 .confirm-title {
   width: 100%;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: bold;
   color: #ffffff;
   text-align: center;
   margin-bottom: 10px;
 }
-
 .confirm-message {
   width: 100%;
   font-size: 16px;
@@ -378,13 +356,11 @@ export default {
   line-height: 22px;
   margin-bottom: 18px;
 }
-
 .confirm-buttons {
   flex-direction: row;
   justify-content: center;
   width: 100%;
 }
-
 .confirm-btn {
   flex: 1;
   height: 42px;
@@ -393,15 +369,12 @@ export default {
   justify-content: center;
   align-items: center;
 }
-
 .confirm-btn-cancel {
   background-color: #3a3a3a;
 }
-
 .confirm-btn-ok {
   background-color: #0d6eff;
 }
-
 .confirm-btn-text {
   font-size: 17px;
   font-weight: bold;

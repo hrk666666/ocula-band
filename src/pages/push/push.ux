@@ -1,219 +1,167 @@
 <template>
   <div class="page">
-    <text class="time">{{ nowTime }}</text>
-    <text static class="title">游戏同步</text>
+
+    <text style="position: absolute;top: 16px;width: 192px;line-height: 32px;font-weight:bold;font-size:18px;color:rgba(255,255,255,0.6);text-align:center;">{{nowTime}}</text>
+    <text static style="position: absolute;top: 36px;width: 192px;line-height: 42px;font-weight:bold;font-size:26px;color:white;text-align:center;">游戏同步</text>
 
     <div class="content">
-      <div class="state-container" if="{{ view === 'wait' }}">
+      <div class="state-container" if="{{state == 'wait'}}">
         <img class="state-icon" src="/common/images/connect.png" />
-        <text class="state-title">等待手机连接</text>
-        <text class="state-desc">请在手机端打开配套客户端并保持蓝牙连接</text>
+        <text class="state-title">等待客户端连接</text>
+        <text class="state-desc">请下载安装《目遇》手机客户端，在客户端中连接手环。</text>
       </div>
 
-      <div class="state-container" if="{{ view === 'ready' }}">
+      <div class="state-container" if="{{state == 'ready'}}">
         <img class="state-icon" src="/common/images/choose.png" />
-        <text class="state-title">已连接</text>
-        <text class="state-desc">请在手机端选择游戏并开始传输</text>
+        <text class="state-title">等待选择游戏</text>
+        <text class="state-desc">连接成功，请在手机找到对应游戏后点击"传输"按钮。</text>
       </div>
 
-      <div class="state-container" if="{{ view === 'transfer' }}">
-        <text class="state-title">{{ fileName }}</text>
-        <text class="state-desc">{{ savedCount }} / {{ totalCount }} 个文件</text>
-        <div class="progress-track">
-          <div class="progress-fill" style="{{ fillStyle }}"></div>
+      <div class="state-container" if="{{state == 'upload'}}">
+        <div style="flex-direction: column;justify-content: center;align-items: center;" if="{{state2 == 'ing'}}">
+          <div style="justify-content: space-between;padding: 0px 25px;">
+            <img class="state-icon-2" src="/common/images/download.png" />
+            <text class="state-title">正在同步</text>
+          </div>
+          <div class="progress-item">
+            <text class="item-name" style="margin-right: 6px;">{{fileName}}</text>
+            <text class="item-percent">{{persent}}%</text>
+          </div>
         </div>
-        <text class="state-desc">{{ percent }}%</text>
+
+        <div style="justify-content: space-between;padding: 0px 25px;" if="{{state2 == 'error'}}">
+          <img class="state-icon-2" src="/common/images/error.png" />
+          <text class="state-title">同步失败</text>
+        </div>
+
+        <div style="justify-content: space-between;padding: 0px 25px;" if="{{state2 == 'succ'}}">
+          <img class="state-icon-2" src="/common/images/succ.png" />
+          <text class="state-title">同步成功</text>
+        </div>
       </div>
 
-      <div class="state-container" if="{{ view === 'done' }}">
-        <img class="state-icon" src="/common/images/succ.png" />
-        <text class="state-title">同步完成</text>
-        <text class="state-desc">{{ fileName }} 已可游玩</text>
-      </div>
-
-      <div class="state-container" if="{{ view === 'partial' }}">
-        <img class="state-icon" src="/common/images/error.png" />
-        <text class="state-title">传输未完成</text>
-        <text class="state-desc">{{ errorMsg }}</text>
-      </div>
-
-      <div class="state-container" if="{{ view === 'error' }}">
-        <img class="state-icon" src="/common/images/error.png" />
-        <text class="state-title">同步中断</text>
-        <text class="state-desc">{{ errorMsg }}</text>
-      </div>
-
-      <div class="state-container" if="{{ view === 'incompatible' }}">
+      <div class="state-container" if="{{state == 'incompatible'}}">
         <img class="state-icon" src="/common/images/error.png" />
         <text class="state-title">版本不兼容</text>
-        <text class="state-desc">{{ errorMsg }}</text>
+        <text class="state-desc">{{errorText}}</text>
       </div>
     </div>
-
-    <text class="footer-text">{{ storageText }}</text>
   </div>
 </template>
 
 <script>
-import device from '@system.device'
-import { calculateStorageInfo } from '../../utils/storageUtils.js'
+import router from '@system.router'
+import brightness from "@system.brightness"
 
 export default {
   private: {
-    view: 'wait',
     fileName: '',
-    savedCount: 0,
-    totalCount: 0,
-    percent: 0,
-    fillStyle: 'width: 0%;',
-    errorMsg: '',
-    storageText: '',
-    nowTime: '00:00',
-    timer: null
+    persent: 0,
+    state: 'wait',
+    state2: 'ing',
+    errorText: '',
+    nowTime: "00:00",
+    timer: null,
+    connState: null
   },
-
+  updateConnState() {
+    if (this.state === "upload") return;
+    const conn = globalThis.conn;
+    if (!conn) return;
+    if (conn.incompatible) {
+      this.state = "incompatible";
+      this.errorText = "手机端版本过低，需 " + (conn.incompatible.needName || "V26.4.3") + " 及以上";
+      return;
+    }
+    if (this.state === "incompatible") this.state = "wait";
+    const connected = !!(conn && conn.connected);
+    if (connected) {
+      this.state = "ready";
+    } else {
+      this.state = "wait";
+    }
+  },
+  updateTime() {
+    const date = new Date();
+    let hours = date.getHours();
+    let minutes = date.getMinutes();
+    hours = hours < 10 ? '0' + hours : hours;
+    minutes = minutes < 10 ? '0' + minutes : minutes;
+    this.nowTime = `${hours}:${minutes}`;
+  },
   onInit() {
-    this.updateTime()
-    this.bindConnfile()
-    this.refreshConn()
-    this.refreshStorage()
+    this.updateTime();
     this.timer = setInterval(() => {
-      this.updateTime()
-      this.refreshConn()
-    }, 1000)
+      this.updateTime();
+      this.updateConnState();
+    }, 1000);
+    this.updateConnState();
+    if (globalThis.conn) {
+      this.eventlistener = globalThis.conn.addEventListener((data) => {
+        if (data !== "open") {
+          if (this.state !== "upload") this.state = "wait";
+        }
+      });
+    }
+    if (globalThis.connfile) {
+      globalThis.connfile.setCallback((data) => {
+        if (!data) return;
+        switch (data.msg) {
+          case "start":
+          case "progress":
+            this.state = "upload";
+            this.state2 = "ing";
+            this.fileName = data.filename || data.gameId || "";
+            this.persent = Math.floor(Number(data.percent) || 0);
+            break;
+          case "error":
+          case "partial":
+            if (this.state === "upload") {
+              this.state2 = "error";
+            } else {
+              this.updateConnState();
+            }
+            break;
+          case "success":
+            if (this.state === "upload") {
+              this.state2 = "succ";
+            }
+            break;
+          case "cancel":
+            this.state = "ready";
+            break;
+          default:
+            break;
+        }
+      });
+    }
   },
 
   onShow() {
-    globalThis.__pushVisible__ = true
-    this.bindConnfile()
-    this.refreshConn()
-    this.refreshStorage()
+    brightness.setKeepScreenOn({
+      keepScreenOn: true,
+    });
+    this.updateConnState();
   },
 
   onHide() {
-    globalThis.__pushVisible__ = false
+    brightness.setKeepScreenOn({
+      keepScreenOn: false,
+    });
+  },
+
+  back() {
+    router.back();
   },
 
   onDestroy() {
-    globalThis.__pushVisible__ = false
     if (this.timer) {
-      clearInterval(this.timer)
-      this.timer = null
+      clearInterval(this.timer);
+      this.timer = null;
     }
-    if (globalThis.connfile) {
-      globalThis.connfile.setCallback(() => {})
+    if (globalThis.conn && this.eventlistener !== undefined) {
+      globalThis.conn.removeEventListener(this.eventlistener);
     }
-  },
-
-  updateTime() {
-    const date = new Date()
-    let hours = date.getHours()
-    let minutes = date.getMinutes()
-    hours = hours < 10 ? '0' + hours : hours
-    minutes = minutes < 10 ? '0' + minutes : minutes
-    this.nowTime = hours + ':' + minutes
-  },
-
-  /**
-   * 接收模块回调：只在未处于传输结束时切换视图，避免握手后的 state 抖动。
-   */
-  bindConnfile() {
-    const connfile = globalThis.connfile
-    if (!connfile) return
-    connfile.setCallback((data) => {
-      if (!data) return
-      switch (data.msg) {
-        case 'start':
-          this.view = 'transfer'
-          this.fileName = data.filename || data.gameId || ''
-          this.savedCount = 0
-          this.totalCount = data.total || 0
-          this.setPercent(0)
-          break
-        case 'progress':
-          if (this.view !== 'transfer') this.view = 'transfer'
-          this.fileName = data.filename || this.fileName
-          this.savedCount = data.savedCount || 0
-          this.totalCount = data.totalCount || this.totalCount
-          this.setPercent(data.percent || 0)
-          break
-        case 'success':
-          this.view = 'done'
-          this.fileName = data.filename || this.fileName
-          this.savedCount = this.totalCount
-          this.setPercent(100)
-          break
-        case 'partial':
-          this.view = 'partial'
-          this.errorMsg = '还有文件未接收完，请重新连接后继续'
-          break
-        case 'cancel':
-          this.view = 'ready'
-          break
-        case 'error':
-          this.view = 'error'
-          this.errorMsg = data.error || '传输出错'
-          break
-        default:
-          break
-      }
-    })
-  },
-
-  setPercent(value) {
-    let p = Math.floor(Number(value) || 0)
-    if (p < 0) p = 0
-    if (p > 100) p = 100
-    this.percent = p
-    this.fillStyle = 'width: ' + p + '%;'
-  },
-
-  refreshConn() {
-    if (!globalThis.conn) return
-    const conn = globalThis.conn
-    if (conn.incompatible) {
-      const info = conn.incompatible
-      this.view = 'incompatible'
-      this.errorMsg = '手机端版本过低，需 ' + (info.needName || 'V26.4.3') + ' 及以上'
-      return
-    }
-    if (this.view === 'incompatible' && !conn.incompatible) {
-      this.view = conn.connected ? 'ready' : 'wait'
-      this.errorMsg = ''
-    }
-    if (this.view === 'transfer' || this.view === 'done' || this.view === 'partial') return
-    if (this.view === 'error') return
-    if (conn.connected) {
-      if (this.view === 'wait') this.view = 'ready'
-    } else if (this.view === 'ready') {
-      this.view = 'wait'
-    }
-  },
-
-  refreshStorage() {
-    device.getInfo({
-      success: (info) => {
-        const product = info ? info.product : null
-        device.getTotalStorage({
-          success: (total) => {
-            device.getAvailableStorage({
-              success: (avail) => {
-                const info2 = calculateStorageInfo(
-                  (total && total.totalStorage) || 0,
-                  (avail && avail.availableStorage) || 0,
-                  product
-                )
-                const mb = Math.floor(info2.actualAvailable / (1024 * 1024))
-                this.storageText = '可用空间 ' + (mb > 0 ? mb : 0) + ' MB'
-              },
-              fail: () => {}
-            })
-          },
-          fail: () => {}
-        })
-      },
-      fail: () => {}
-    })
   }
 }
 </script>
@@ -226,36 +174,8 @@ export default {
   flex-direction: column;
 }
 
-.time {
-  position: absolute;
-  top: 16px;
-  left: 0;
-  width: 192px;
-  line-height: 32px;
-  font-weight: bold;
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.6);
-  text-align: center;
-}
-
-.title {
-  position: absolute;
-  top: 36px;
-  left: 0;
-  width: 192px;
-  line-height: 42px;
-  font-weight: bold;
-  font-size: 26px;
-  color: #ffffff;
-  text-align: center;
-}
-
 .content {
-  position: absolute;
-  top: 86px;
-  left: 0;
-  width: 192px;
-  height: 370px;
+  flex: 1;
   padding: 0 16px;
   flex-direction: column;
   align-items: center;
@@ -266,6 +186,7 @@ export default {
   width: 100%;
   flex-direction: column;
   align-items: center;
+  margin-top: 40px;
 }
 
 .state-icon {
@@ -274,11 +195,17 @@ export default {
   margin-bottom: 20px;
 }
 
+.state-icon-2 {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 20px;
+}
+
 .state-title {
   width: 100%;
   font-size: 22px;
   font-weight: bold;
-  color: #ffffff;
+  color: white;
   text-align: center;
   line-height: 30px;
   margin-bottom: 16px;
@@ -294,29 +221,29 @@ export default {
   padding: 0 8px;
 }
 
-.progress-track {
+.progress-item {
   width: 100%;
-  height: 10px;
-  margin-top: 12px;
-  margin-bottom: 8px;
-  border-radius: 5px;
-  background-color: #2a2a2a;
+  height: 60px;
+  background-color: #262626;
+  border-radius: 20px;
   flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  margin-top: 5px;
 }
 
-.progress-fill {
-  height: 10px;
-  border-radius: 5px;
-  background-color: #7c4dff;
+.item-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: white;
+  lines: 1;
+  text-overflow: ellipsis;
 }
 
-.footer-text {
-  position: absolute;
-  bottom: 12px;
-  left: 0;
-  width: 192px;
-  font-size: 14px;
-  color: #666666;
-  text-align: center;
+.item-percent {
+  font-size: 18px;
+  font-weight: bold;
+  color: rgb(168, 168, 168);
 }
 </style>
