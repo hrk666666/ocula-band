@@ -1,40 +1,40 @@
 <template>
-  <div class="page" @swipe="handleSwipe">
-    <!-- 药丸卡片列表（结构对齐电子书 o66 more 骨架） -->
-    <scroll scroll-y="true" class="list">
-      <div class="item" @click="routeContinue">
+  <div class="page" @swipe="handleSwipe" style="flex-direction: column;">
+    <list class="list">
+      <list-item type="title" class="page-title-item">
+        <text static class="page-title" style="lines: 1; text-overflow: ellipsis;">{{ gameTitle }}</text>
+      </list-item>
+
+      <list-item type="item" class="item" @click="routeContinue">
         <text class="itemtext">从上次开始</text>
         <image class="arrow" src="/common/images/enter.png"></image>
-      </div>
-      <div class="item" @click="routeGame">
+      </list-item>
+      <list-item type="item" class="item" @click="routeGame">
         <text class="itemtext">开始游戏</text>
         <image class="arrow" src="/common/images/enter.png"></image>
-      </div>
-      <div class="item" @click="routeLoad">
+      </list-item>
+      <list-item type="item" class="item" @click="routeLoad">
         <text class="itemtext">读取存档</text>
         <image class="arrow" src="/common/images/enter.png"></image>
-      </div>
-      <div class="item" if="{{ hasAfterStory }}" @click="routeAfterStory">
+      </list-item>
+      <list-item type="item" class="item" if="{{ hasAfterStory }}" @click="routeAfterStory">
         <text class="itemtext">后日谈</text>
         <image class="arrow" src="/common/images/enter.png"></image>
-      </div>
-      <div class="item" @click="routeSetting">
+      </list-item>
+      <list-item type="item" class="item" @click="routeSetting">
         <text class="itemtext">系统设定</text>
         <image class="arrow" src="/common/images/enter.png"></image>
-      </div>
-      <div class="item" @click="routeAbout">
+      </list-item>
+      <list-item type="item" class="item" @click="routeAbout">
         <text class="itemtext">关于本篇</text>
         <image class="arrow" src="/common/images/enter.png"></image>
-      </div>
-      <div class="item item-danger" @click="exitApp">
-        <text class="itemtext itemtext-danger">退出游戏</text>
-      </div>
-    </scroll>
+      </list-item>
+      <list-item type="item" class="item" @click="exitApp">
+        <text class="itemtext" style="color: #ff3b30;">退出游戏</text>
+      </list-item>
+    </list>
 
-    <!-- 顶部装饰与时间（对齐电子书 o66 写法） -->
-    <img static src="/common/images/hd.png" class="hd" />
-    <text class="time">{{ nowTime }}</text>
-    <text static class="title">{{ gameTitle }}</text>
+    <img static src="/common/images/more2.png" class="header-more" @click="goBack" />
 
     <!-- 确认弹窗 -->
     <div class="confirm-overlay" if="{{ showConfirm }}">
@@ -75,8 +75,6 @@ export default {
     showConfirm: false,
     confirmTitle: "",
     confirmMessage: "",
-    nowTime: "00:00",
-    clockTimer: null,
     settings: {
       darkMode: false,
       vibration: true
@@ -86,8 +84,6 @@ export default {
   onInit() {
     this.isNavigating = false
     this.clearNavTimer()
-    this.updateTime()
-    this.clockTimer = setInterval(() => { this.updateTime() }, 1000)
 
     // 多游戏：标题取游戏库记录；内置示例（__default__）不进库，读 /common/game.txt
     const gid = this.gameId || '__default__'
@@ -129,19 +125,6 @@ export default {
 
   onDestroy() {
     this.clearNavTimer()
-    if (this.clockTimer) {
-      clearInterval(this.clockTimer)
-      this.clockTimer = null
-    }
-  },
-
-  updateTime() {
-    const date = new Date()
-    let hours = date.getHours()
-    let minutes = date.getMinutes()
-    hours = hours < 10 ? "0" + hours : hours
-    minutes = minutes < 10 ? "0" + minutes : minutes
-    this.nowTime = hours + ":" + minutes
   },
 
   clearNavTimer() {
@@ -253,98 +236,27 @@ export default {
     }
   },
 
+  goBack() {
+    vibrateShort()
+    router.back()
+  },
+
   handleSwipe() {}
 }
 </script>
 
 <style>
-.page {
-  width: 212px;
-  height: 520px;
-  background-color: #000000;
-}
-
-.hd {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 212px;
-  height: 102px;
-}
-
-.time {
-  position: absolute;
-  top: 16px;
-  left: 0;
-  width: 212px;
-  line-height: 32px;
-  font-weight: bold;
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.6);
-  text-align: center;
-}
-
-.title {
-  position: absolute;
-  top: 36px;
-  left: 0;
-  width: 212px;
-  line-height: 42px;
-  font-weight: bold;
-  font-size: 26px;
-  color: #ffffff;
-  text-align: center;
-  lines: 1;
-  text-overflow: ellipsis;
-}
-
-.list {
-  position: absolute;
-  top: 86px;
-  left: 12px;
-  width: 188px;
-  height: 420px;
-  flex-direction: column;
-}
+@import '../../common/style.css';
 
 .item {
-  width: 188px;
-  height: 56px;
-  margin-bottom: 8px;
-  padding: 0 18px;
-  background-color: #262626;
-  border-radius: 26px;
   flex-direction: row;
-  align-items: center;
   justify-content: space-between;
-}
-
-.itemtext {
-  font-size: 22px;
-  font-weight: bold;
-  color: #ffffff;
-  lines: -1;
-}
-
-.arrow {
-  width: 24px;
-  height: 24px;
-}
-
-.item-danger {
-  background-color: rgba(255, 59, 48, 0.15);
-}
-
-.itemtext-danger {
-  color: #ff3b30;
 }
 
 .confirm-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 212px;
-  height: 520px;
+  width: 480px;
+  height: 480px;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -353,30 +265,30 @@ export default {
 }
 
 .confirm-dialog {
-  width: 184px;
+  width: 400px;
   background-color: #262626;
-  border-radius: 20px;
-  padding: 20px 16px;
+  border-radius: 40px;
+  padding: 30px 24px;
   align-items: center;
 }
 
 .confirm-title {
   width: 100%;
-  font-size: 20px;
+  font-size: 32px;
   font-weight: bold;
   color: #ffffff;
   text-align: center;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
 
 .confirm-message {
   width: 100%;
-  font-size: 16px;
+  font-size: 26px;
   color: rgba(255, 255, 255, 0.75);
   text-align: center;
   lines: -1;
-  line-height: 22px;
-  margin-bottom: 18px;
+  line-height: 34px;
+  margin-bottom: 24px;
 }
 
 .confirm-buttons {
@@ -387,9 +299,9 @@ export default {
 
 .confirm-btn {
   flex: 1;
-  height: 42px;
-  margin: 0 5px;
-  border-radius: 21px;
+  height: 64px;
+  margin: 0 8px;
+  border-radius: 32px;
   justify-content: center;
   align-items: center;
 }
@@ -403,7 +315,7 @@ export default {
 }
 
 .confirm-btn-text {
-  font-size: 17px;
+  font-size: 26px;
   font-weight: bold;
   color: #ffffff;
 }

@@ -1,98 +1,71 @@
 <template>
-  <div class="page" @swipe="handleSwipe">
-    <!-- 顶部装饰与时间（对齐电子书 o66 写法） -->
-    <img static src="/common/images/hd.png" class="hd" />
-    <text class="time">{{ nowTime }}</text>
-    <text static class="title">系统设定</text>
+  <div class="page" @swipe="handleSwipe" style="flex-direction: column;">
+    <list class="list">
+      <list-item type="title" class="page-title-item">
+        <text static class="page-title">系统设定</text>
+      </list-item>
 
-    <!-- 设置列表 -->
-    <scroll scroll-y="true" class="list">
-      <!-- 文字速度 -->
-      <div class="card">
-        <text class="card-label">文字速度</text>
-        <text class="card-value">{{ settings.textSpeed }}ms</text>
-      </div>
-      <slider
-        class="slider"
-        min="40"
-        max="100"
-        step="5"
-        value="{{ settings.textSpeed }}"
-        @change="changeTextSpeed"
-      ></slider>
+      <list-item type="speed" class="item">
+        <div class="setting-row">
+          <text class="card-label">文字速度</text>
+          <text class="card-value">{{ settings.textSpeed }}ms</text>
+        </div>
+        <slider class="slider" min="40" max="100" step="5" value="{{ settings.textSpeed }}" @change="changeTextSpeed"></slider>
+      </list-item>
 
-      <!-- 文字大小 -->
-      <div class="card">
-        <text class="card-label">文字大小</text>
-        <text class="card-value">{{ settings.textSize }}px</text>
-      </div>
-      <slider
-        class="slider"
-        min="10"
-        max="30"
-        step="1"
-        value="{{ settings.textSize }}"
-        @change="changeTextSize"
-      ></slider>
+      <list-item type="size" class="item">
+        <div class="setting-row">
+          <text class="card-label">文字大小</text>
+          <text class="card-value">{{ settings.textSize }}px</text>
+        </div>
+        <slider class="slider" min="10" max="30" step="1" value="{{ settings.textSize }}" @change="changeTextSize"></slider>
+      </list-item>
 
-      <!-- 自动播放间隔 -->
-      <div class="card">
-        <text class="card-label">自动播放间隔</text>
-        <text class="card-value">{{ settings.autoPlayDelay }}ms</text>
-      </div>
-      <slider
-        class="slider"
-        min="500"
-        max="3000"
-        step="100"
-        value="{{ settings.autoPlayDelay }}"
-        @change="changeAutoPlayDelay"
-      ></slider>
+      <list-item type="delay" class="item">
+        <div class="setting-row">
+          <text class="card-label">自动播放间隔</text>
+          <text class="card-value">{{ settings.autoPlayDelay }}ms</text>
+        </div>
+        <slider class="slider" min="500" max="3000" step="100" value="{{ settings.autoPlayDelay }}" @change="changeAutoPlayDelay"></slider>
+      </list-item>
 
-      <!-- 功能开关 -->
-      <div class="card switch-row" @click="toggleBoldText">
-        <text class="card-label">文字加粗</text>
-        <image class="switch-img" src="/common/images/{{ settings.boldText ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-      </div>
-      <div class="card switch-row" @click="toggleAutoSave">
-        <text class="card-label">自动保存</text>
-        <image class="switch-img" src="/common/images/{{ settings.autoSave ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-      </div>
-      <div class="card switch-row" @click="toggleKeepScreenOn">
-        <text class="card-label">屏幕常亮</text>
-        <image class="switch-img" src="/common/images/{{ settings.keepScreenOn ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-      </div>
-      <div class="card switch-row" @click="toggleLowBrightness">
-        <text class="card-label">低亮度模式</text>
-        <image class="switch-img" src="/common/images/{{ settings.lowBrightness ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-      </div>
-      <div class="card switch-row" @click="toggleVibration">
-        <text class="card-label">振动反馈</text>
-        <image class="switch-img" src="/common/images/{{ settings.vibration ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
-      </div>
-    </scroll>
+      <list-item type="switch" class="item" @click="toggleBoldText">
+        <div class="switch-row">
+          <text class="card-label">文字加粗</text>
+          <image class="switch-img" src="/common/images/{{ settings.boldText ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
+        </div>
+      </list-item>
+      <list-item type="switch" class="item" @click="toggleAutoSave">
+        <div class="switch-row">
+          <text class="card-label">自动保存</text>
+          <image class="switch-img" src="/common/images/{{ settings.autoSave ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
+        </div>
+      </list-item>
+      <list-item type="switch" class="item" @click="toggleKeepScreenOn">
+        <div class="switch-row">
+          <text class="card-label">屏幕常亮</text>
+          <image class="switch-img" src="/common/images/{{ settings.keepScreenOn ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
+        </div>
+      </list-item>
+      <list-item type="switch" class="item" @click="toggleLowBrightness">
+        <div class="switch-row">
+          <text class="card-label">低亮度模式</text>
+          <image class="switch-img" src="/common/images/{{ settings.lowBrightness ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
+        </div>
+      </list-item>
+      <list-item type="switch" class="item" @click="toggleVibration">
+        <div class="switch-row">
+          <text class="card-label">振动反馈</text>
+          <image class="switch-img" src="/common/images/{{ settings.vibration ? 'Switch_ON' : 'Switch_OFF' }}.png"></image>
+        </div>
+      </list-item>
 
-    <!-- 底部操作栏 -->
-    <div class="footer">
-      <div class="footer-btn" @click="saveSettings">
-        <text class="footer-btn-text">保存</text>
-      </div>
-      <div class="footer-btn" @click="back">
-        <text class="footer-btn-text">返回</text>
-      </div>
-    </div>
+      <list-item type="save" class="item" @click="saveSettings">
+        <text class="itemtext" style="text-align: center;">保存</text>
+      </list-item>
+    </list>
 
-    <!-- 打字机预览 -->
-    <div class="preview-box">
-      <scroll scroll-y="true" class="preview-scroll" id="dialogueScroll">
-        <text
-          class="preview-text"
-          style="font-size: {{ settings.textSize }}px; line-height: {{ settings.textSize * 1.3 }}px; font-weight: {{ settings.boldText ? 'bold' : 'normal' }};"
-        >
-          {{ displayText }}
-        </text>
-      </scroll>
-    </div>
+    <img static src="/common/images/more2.png" class="header-more" @click="back" />
   </div>
 </template>
 
@@ -162,32 +135,7 @@ export default {
     this.nowTime = hours + ":" + minutes
   },
 
-  showTypeWriterEffect() {
-    if (this.timer) clearTimeout(this.timer)
-
-    if (this.currentCharIndex === 0) {
-      this.$element("dialogueScroll").scrollTo({ top: 0, behavior: "instant" })
-    }
-
-    if (this.currentCharIndex < this.text.length) {
-      this.displayText += this.text.charAt(this.currentCharIndex)
-      this.currentCharIndex++
-
-      this.timer = setTimeout(() => {
-        this.showTypeWriterEffect()
-      }, this.settings.textSpeed)
-
-      if (this.currentCharIndex % 5 === 0 && this.displayText.length > 20) {
-        this.$element("dialogueScroll").scrollTo({ top: 9999, behavior: "instant" })
-      }
-    } else {
-      this.timer = setTimeout(() => {
-        this.currentCharIndex = 0
-        this.displayText = ""
-        this.showTypeWriterEffect()
-      }, 2000)
-    }
-  },
+  showTypeWriterEffect() {},
 
   saveSettings() {
     vibrateShort()
@@ -247,147 +195,50 @@ export default {
   }
 }
 </script>
-
 <style>
-.page {
-  width: 212px;
-  height: 520px;
-  background-color: #000000;
+@import '../../common/style.css';
+
+.item {
+  height: 120px;
+  padding: 16px 32px;
+  border-radius: 55px;
 }
 
-.hd {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 212px;
-  height: 82px;
-}
-
-.time {
-  position: absolute;
-  top: 16px;
-  left: 0;
-  width: 212px;
-  line-height: 32px;
-  font-weight: bold;
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.6);
-  text-align: center;
-}
-
-.title {
-  position: absolute;
-  top: 36px;
-  left: 0;
-  width: 212px;
-  line-height: 42px;
-  font-weight: bold;
-  font-size: 26px;
-  color: #ffffff;
-  text-align: center;
-}
-
-.list {
-  position: absolute;
-  top: 86px;
-  left: 12px;
-  width: 188px;
-  height: 280px;
-  flex-direction: column;
-}
-
-.card {
-  width: 188px;
-  min-height: 46px;
-  margin-bottom: 6px;
-  padding: 8px 14px;
-  background-color: #262626;
-  border-radius: 20px;
-  flex-direction: column;
+.setting-row {
+  width: 100%;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+}
+
+.switch-row {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .card-label {
-  font-size: 17px;
+  font-size: 30px;
   font-weight: bold;
   color: #ffffff;
-  text-align: center;
-  lines: -1;
 }
 
 .card-value {
-  font-size: 15px;
-  color: rgba(255, 255, 255, 0.6);
-  text-align: center;
-  lines: -1;
-  margin-top: 2px;
+  font-size: 24px;
+  color: #ffffff99;
 }
 
 .slider {
-  height: 28px;
-  width: 188px;
-  margin-bottom: 8px;
+  width: 100%;
+  height: 40px;
   selected-color: #0d6eff;
   block-color: #0d6eff;
   color: rgba(255, 255, 255, 0.3);
 }
 
-.switch-row {
-  margin-bottom: 6px;
-  flex-direction: row;
-  justify-content: space-between;
-}
-
 .switch-img {
-  width: 48px;
-  height: 28px;
-}
-
-.footer {
-  position: absolute;
-  bottom: 122px;
-  left: 12px;
-  width: 188px;
-  flex-direction: row;
-  justify-content: center;
-}
-
-.footer-btn {
-  flex: 1;
-  height: 44px;
-  margin: 0 6px;
-  background-color: #0d6eff;
-  border-radius: 22px;
-  justify-content: center;
-  align-items: center;
-}
-
-.footer-btn-text {
-  font-size: 19px;
-  font-weight: bold;
-  color: #ffffff;
-}
-
-.preview-box {
-  position: absolute;
-  bottom: 14px;
-  left: 12px;
-  width: 188px;
-  height: 96px;
-  background-color: #262626;
-  border-radius: 20px;
-  padding: 12px;
-}
-
-.preview-scroll {
-  width: 100%;
-  height: 100%;
-}
-
-.preview-text {
-  width: 100%;
-  color: #ffffff;
-  text-align: left;
+  width: 88px;
+  height: 50px;
 }
 </style>

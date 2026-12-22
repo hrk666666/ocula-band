@@ -1,7 +1,6 @@
 <template>
-  <div class="page">
-    <text class="time">{{ nowTime }}</text>
-    <text static class="title">游戏同步</text>
+  <div class="page" style="flex-direction: column;">
+    <text static class="header-title">游戏同步</text>
 
     <div class="content">
       <div class="state-container" if="{{ view === 'wait' }}">
@@ -51,12 +50,15 @@
     </div>
 
     <text class="footer-text">{{ storageText }}</text>
+    <img static src="/common/images/more2.png" class="header-more" @click="goBack" />
   </div>
 </template>
 
 <script>
 import device from '@system.device'
+import router from '@system.router'
 import { calculateStorageInfo } from '../../utils/storageUtils.js'
+import {vibrateShort} from '../../common/vibrate.js'
 
 export default {
   private: {
@@ -68,17 +70,14 @@ export default {
     fillStyle: 'width: 0%;',
     errorMsg: '',
     storageText: '',
-    nowTime: '00:00',
     timer: null
   },
 
   onInit() {
-    this.updateTime()
     this.bindConnfile()
     this.refreshConn()
     this.refreshStorage()
     this.timer = setInterval(() => {
-      this.updateTime()
       this.refreshConn()
     }, 1000)
   },
@@ -103,15 +102,6 @@ export default {
     if (globalThis.connfile) {
       globalThis.connfile.setCallback(() => {})
     }
-  },
-
-  updateTime() {
-    const date = new Date()
-    let hours = date.getHours()
-    let minutes = date.getMinutes()
-    hours = hours < 10 ? '0' + hours : hours
-    minutes = minutes < 10 ? '0' + minutes : minutes
-    this.nowTime = hours + ':' + minutes
   },
 
   /**
@@ -214,49 +204,25 @@ export default {
       },
       fail: () => {}
     })
+  },
+
+  goBack() {
+    vibrateShort()
+    router.back()
   }
 }
 </script>
 
 <style>
-.page {
-  width: 212px;
-  height: 520px;
-  background-color: #000000;
-  flex-direction: column;
-}
-
-.time {
-  position: absolute;
-  top: 16px;
-  left: 0;
-  width: 212px;
-  line-height: 32px;
-  font-weight: bold;
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.6);
-  text-align: center;
-}
-
-.title {
-  position: absolute;
-  top: 36px;
-  left: 0;
-  width: 212px;
-  line-height: 42px;
-  font-weight: bold;
-  font-size: 26px;
-  color: #ffffff;
-  text-align: center;
-}
+@import '../../common/style.css';
 
 .content {
   position: absolute;
-  top: 86px;
+  top: 116px;
   left: 0;
-  width: 212px;
-  height: 400px;
-  padding: 0 16px;
+  width: 480px;
+  height: 300px;
+  padding: 0 32px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -269,53 +235,53 @@ export default {
 }
 
 .state-icon {
-  width: 96px;
-  height: 96px;
+  width: 120px;
+  height: 120px;
   margin-bottom: 20px;
 }
 
 .state-title {
   width: 100%;
-  font-size: 22px;
+  font-size: 34px;
   font-weight: bold;
   color: #ffffff;
   text-align: center;
-  line-height: 30px;
-  margin-bottom: 16px;
+  line-height: 44px;
+  margin-bottom: 14px;
 }
 
 .state-desc {
   width: 100%;
-  font-size: 16px;
+  font-size: 24px;
   font-weight: bold;
-  color: rgb(153, 153, 153);
+  color: #999999;
   text-align: center;
-  line-height: 22px;
+  line-height: 32px;
   padding: 0 8px;
 }
 
 .progress-track {
   width: 100%;
-  height: 10px;
+  height: 14px;
   margin-top: 12px;
   margin-bottom: 8px;
-  border-radius: 5px;
+  border-radius: 7px;
   background-color: #2a2a2a;
   flex-direction: row;
 }
 
 .progress-fill {
-  height: 10px;
-  border-radius: 5px;
+  height: 14px;
+  border-radius: 7px;
   background-color: #7c4dff;
 }
 
 .footer-text {
   position: absolute;
-  bottom: 12px;
+  bottom: 18px;
   left: 0;
-  width: 212px;
-  font-size: 14px;
+  width: 480px;
+  font-size: 20px;
   color: #666666;
   text-align: center;
 }

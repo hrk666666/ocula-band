@@ -1,8 +1,12 @@
 <template>
-  <div class="page">
-    <scroll scroll-y="true" class="list">
+  <div class="page" style="flex-direction: column;">
+    <list class="list">
+      <list-item type="title" class="page-title-item">
+        <text static class="page-title">{{ incomingState ? "保存进度" : "读取进度" }}</text>
+      </list-item>
+
       <!-- 自动存档槽 -->
-      <div class="card auto-card" @click="handleAutoSlot">
+      <list-item type="auto" class="item" @click="handleAutoSlot">
         <div if="{{ autoSaveEntry }}" class="card-content">
           <div class="card-header-row">
             <text class="card-title">自动存档</text>
@@ -15,15 +19,10 @@
           <image class="empty-icon" src="/common/images/empty.png"></image>
           <text class="empty-text">暂无自动存档</text>
         </div>
-      </div>
+      </list-item>
 
       <!-- 手动存档槽 -->
-      <div
-        for="{{ (index, item) in saves }}"
-        class="card"
-        @click="handleClick(index)"
-        @longpress="handleDelete(index)"
-      >
+      <list-item type="save" for="{{ (index, item) in saves }}" class="item" @click="handleClick(index)" @longpress="handleDelete(index)">
         <div if="{{ item }}" class="card-content">
           <div class="card-header-row">
             <text class="card-title">{{ item.chapterName }}</text>
@@ -35,18 +34,14 @@
           <image class="empty-icon" src="/common/images/plus.png"></image>
           <text class="empty-text">空存档位</text>
         </div>
-      </div>
-    </scroll>
+      </list-item>
 
-    <!-- 底部返回 -->
-    <div class="footer" @click="goBack">
-      <text class="footer-text">返回</text>
-    </div>
+      <list-item type="back" class="item" @click="goBack">
+        <text class="itemtext" style="text-align: center;">返回</text>
+      </list-item>
+    </list>
 
-    <!-- 顶部装饰与时间（对齐电子书 o66 写法） -->
-    <img static src="/common/images/hd.png" class="hd" />
-    <text class="time">{{ nowTime }}</text>
-    <text static class="title">{{ incomingState ? "保存进度" : "读取进度" }}</text>
+    <img static src="/common/images/more2.png" class="header-more" @click="goBack" />
 
     <!-- 确认弹窗 -->
     <div class="confirm-overlay" if="{{ showConfirm }}">
@@ -257,70 +252,17 @@ export default {
   }
 }
 </script>
-
 <style>
-.page {
-  width: 212px;
-  height: 520px;
-  background-color: #000000;
-}
+@import '../../common/style.css';
 
-.hd {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 212px;
-  height: 82px;
-}
-
-.time {
-  position: absolute;
-  top: 16px;
-  left: 0;
-  width: 212px;
-  line-height: 32px;
-  font-weight: bold;
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.6);
-  text-align: center;
-}
-
-.title {
-  position: absolute;
-  top: 36px;
-  left: 0;
-  width: 212px;
-  line-height: 42px;
-  font-weight: bold;
-  font-size: 26px;
-  color: #ffffff;
-  text-align: center;
-}
-
-.list {
-  position: absolute;
-  top: 86px;
-  left: 12px;
-  width: 188px;
-  height: 384px;
-  flex-direction: column;
-}
-
-.card {
-  width: 188px;
-  min-height: 64px;
-  margin-bottom: 8px;
-  padding: 12px 16px;
-  background-color: #262626;
-  border-radius: 20px;
-  flex-direction: column;
-  justify-content: center;
+.item {
+  height: 130px;
+  padding: 20px 32px;
+  border-radius: 55px;
 }
 
 .auto-card {
   background-color: rgba(13, 110, 255, 0.12);
-  border-width: 1px;
-  border-color: rgba(13, 110, 255, 0.4);
 }
 
 .card-content {
@@ -336,27 +278,26 @@ export default {
 }
 
 .card-title {
-  font-size: 19px;
+  font-size: 30px;
   font-weight: bold;
   color: #ffffff;
 }
 
 .status-icon {
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
 }
 
 .card-desc {
-  font-size: 16px;
+  font-size: 24px;
   color: rgba(255, 255, 255, 0.6);
-  lines: 2;
+  lines: 1;
   text-overflow: ellipsis;
-  line-height: 20px;
-  margin-bottom: 2px;
+  line-height: 30px;
 }
 
 .card-date {
-  font-size: 14px;
+  font-size: 20px;
   color: rgba(255, 255, 255, 0.4);
 }
 
@@ -364,42 +305,24 @@ export default {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  height: 40px;
+  height: 50px;
 }
 
 .empty-icon {
-  width: 24px;
-  height: 24px;
-  margin-right: 8px;
+  width: 32px;
+  height: 32px;
+  margin-right: 10px;
 }
 
 .empty-text {
-  font-size: 17px;
+  font-size: 26px;
   color: rgba(255, 255, 255, 0.4);
-}
-
-.footer {
-  position: absolute;
-  bottom: 16px;
-  left: 12px;
-  width: 188px;
-  height: 48px;
-  background-color: #262626;
-  border-radius: 24px;
-  justify-content: center;
-  align-items: center;
-}
-
-.footer-text {
-  font-size: 21px;
-  font-weight: bold;
-  color: #ffffff;
 }
 
 .confirm-overlay {
   position: absolute;
-  width: 212px;
-  height: 520px;
+  width: 480px;
+  height: 480px;
   background-color: rgba(0, 0, 0, 0.7);
   justify-content: center;
   align-items: center;
@@ -407,30 +330,30 @@ export default {
 }
 
 .confirm-dialog {
-  width: 184px;
+  width: 400px;
   background-color: #262626;
-  border-radius: 20px;
-  padding: 20px 16px;
+  border-radius: 40px;
+  padding: 30px 24px;
   align-items: center;
 }
 
 .confirm-title {
   width: 100%;
-  font-size: 20px;
+  font-size: 32px;
   font-weight: bold;
   color: #ffffff;
   text-align: center;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
 
 .confirm-message {
   width: 100%;
-  font-size: 16px;
+  font-size: 26px;
   color: rgba(255, 255, 255, 0.75);
   text-align: center;
   lines: -1;
-  line-height: 22px;
-  margin-bottom: 18px;
+  line-height: 34px;
+  margin-bottom: 24px;
 }
 
 .confirm-buttons {
@@ -441,9 +364,9 @@ export default {
 
 .confirm-btn {
   flex: 1;
-  height: 42px;
-  margin: 0 5px;
-  border-radius: 21px;
+  height: 64px;
+  margin: 0 8px;
+  border-radius: 32px;
   justify-content: center;
   align-items: center;
 }
@@ -457,7 +380,7 @@ export default {
 }
 
 .confirm-btn-text {
-  font-size: 17px;
+  font-size: 26px;
   font-weight: bold;
   color: #ffffff;
 }
