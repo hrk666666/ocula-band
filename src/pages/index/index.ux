@@ -165,8 +165,8 @@ export default {
 
 <style>
 .page {
-  width: 212px;
-  height: 520px;
+  width: 192px;
+  height: 490px;
   background-color: #000000;
 }
 
@@ -174,7 +174,7 @@ export default {
   position: absolute;
   top: 0;
   left: 0;
-  width: 212px;
+  width: 192px;
   height: 102px;
 }
 
@@ -182,7 +182,7 @@ export default {
   position: absolute;
   top: 16px;
   left: 0;
-  width: 212px;
+  width: 192px;
   line-height: 32px;
   font-weight: bold;
   font-size: 18px;
@@ -194,7 +194,7 @@ export default {
   position: absolute;
   top: 36px;
   left: 0;
-  width: 212px;
+  width: 192px;
   line-height: 42px;
   font-weight: bold;
   font-size: 26px;
@@ -206,8 +206,8 @@ export default {
   position: absolute;
   top: 0;
   left: 0;
-  width: 212px;
-  height: 520px;
+  width: 192px;
+  height: 490px;
   padding: 86px 12px 96px 12px;
 }
 
@@ -243,7 +243,7 @@ export default {
 
 .empty-img {
   position: absolute;
-  left: 58px;
+  left: 50px;
   top: 186px;
   width: 92px;
   height: 92px;
@@ -253,7 +253,7 @@ export default {
   position: absolute;
   left: 0;
   top: 289px;
-  width: 212px;
+  width: 192px;
   line-height: 42px;
   font-weight: bold;
   font-size: 22px;
@@ -265,7 +265,7 @@ export default {
   position: absolute;
   left: 0;
   top: 333px;
-  width: 212px;
+  width: 192px;
   line-height: 24px;
   font-size: 15px;
   color: rgba(255, 255, 255, 0.5);
@@ -274,7 +274,7 @@ export default {
 
 .more-btn {
   position: absolute;
-  left: 67px;
+  left: 59px;
   top: 418px;
   width: 72px;
   height: 72px;

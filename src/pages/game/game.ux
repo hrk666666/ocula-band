@@ -1046,15 +1046,15 @@ function normalizeSave(s) {
 .page {
   flex-direction: column;
   position: absolute;
-  width: 212px;
-  height: 520px;
+  width: 192px;
+  height: 490px;
   background-color: #000000;
 }
 
 .bg-image {
   position: absolute;
-  width: 212px;
-  height: 520px;
+  width: 192px;
+  height: 490px;
   z-index: 1;
 }
 
