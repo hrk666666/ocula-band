@@ -48,30 +48,24 @@ import app from '@system.app'
 
 export default {
   private: {
-    appVer: '26.12.22',
-    displayVersion: '26.12.22',
+    appVer: '',
+    displayVersion: '',
     versionType: '目遇手环版'
   },
   onInit() {
     try {
-      this.appVer = app.getInfo().versionName;
+      this.appVer = app.getInfo().versionName
     } catch (e) {}
-    this.parseVersion();
+    this.parseVersion()
   },
   parseVersion() {
-    const version = this.appVer;
-    const parts = version.split('.');
-    if (parts.length >= 3) {
-      this.displayVersion = parts.slice(0, 3).join('.');
-      if (parts.length > 3) {
-        this.versionType = '目遇手环版 · ' + parts[3];
-      }
-    } else {
-      this.displayVersion = version;
-    }
+    const version = this.appVer || ''
+    const parts = version.split('.')
+    this.displayVersion = parts.length >= 3 ? parts.slice(0, 3).join('.') : version
+    this.versionType = '目遇手环版'
   },
   back() {
-    router.back();
+    router.back()
   }
 }
 </script>
