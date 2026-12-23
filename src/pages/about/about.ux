@@ -1,15 +1,15 @@
 <template>
   <div class="page">
     <scroll scroll-y="{{true}}" bounces="{{true}}" style="position: absolute;width: 432px;height: 514px;">
-      <img static src="/common/images/app_about.png" style="width: 100%;position: absolute;left: 48px;top: 40px;"/>
+      <img static src="/common/images/app_about.png" style="width: 100%;"/>
 
-      <text style="position: absolute;left: 74px;top: 142px;width: 282px;height: 48px;font-size: 36px;font-weight: bold;color: #FFFFFF;">
+      <text style="position: absolute;left: 26px;top: 142px;width: 282px;height: 48px;font-size: 36px;font-weight: bold;color: #FFFFFF;">
         目遇
       </text>
-      <text style="position: absolute;left: 74px;top: 184px;width: 204px;height: 48px;font-size: 36px;font-weight: bold;color: rgba(255, 255, 255, 0.6);">
+      <text style="position: absolute;left: 26px;top: 184px;width: 204px;height: 48px;font-size: 36px;font-weight: bold;color: rgba(255, 255, 255, 0.6);">
         {{displayVersion}}
       </text>
-      <text style="position: absolute;left: 74px;top: 226px;width: 282px;height: 36px;font-size: 24px;font-weight: bold;color: rgba(255, 255, 255, 0.4);">
+      <text style="position: absolute;left: 26px;top: 226px;width: 282px;height: 36px;font-size: 24px;font-weight: bold;color: rgba(255, 255, 255, 0.4);">
         {{versionType}}
       </text>
     </scroll>
@@ -23,112 +23,52 @@
 <script>
 import router from '@system.router'
 import app from '@system.app'
-import storage from '../../utils/storage.js'
 
 export default {
   private: {
-    nowTime: ':',
+    nowTime: '00:00',
     appName: '目遇',
-    appVer: '1.0.0',
-    displayVersion: '1.0.0',
-    versionType: '',
-    timer: null,
-    timeFormat: '24h'
+    appVer: '',
+    displayVersion: '',
+    versionType: '目遇手环版',
+    timer: null
   },
   onInit() {
-    this.loadTimeFormat();
-    const that = this;
+    const that = this
     this.timer = setInterval(function () {
-      that.updateTime();
-    }, 60000);
+      that.updateTime()
+    }, 1000)
     try {
-      this.appName = app.getInfo().name;
-      this.appVer = app.getInfo().versionName;
+      this.appName = app.getInfo().name
+      this.appVer = app.getInfo().versionName
     } catch (e) {}
-    this.parseVersion();
+    this.parseVersion()
   },
   onShow() {
-    this.updateTime();
+    this.updateTime()
   },
   onDestroy() {
     if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
+      clearInterval(this.timer)
+      this.timer = null
     }
   },
   back() {
-    router.back();
-  },
-  loadTimeFormat() {
-    storage.get({
-      key: 'EBOOK_TIME_FORMAT',
-      success: (data) => {
-        if (data) {
-          this.timeFormat = data;
-        }
-        this.updateTime();
-      },
-      fail: () => {
-        this.updateTime();
-      }
-    });
+    router.back()
   },
   updateTime() {
-    const date = new Date();
-    let hours = date.getHours();
-    let minutes = date.getMinutes();
-    if (this.timeFormat === '12h') {
-      let ampm = hours >= 12 ? '下午' : '上午';
-      hours = hours % 12;
-      hours = hours ? hours : 12;
-      minutes = minutes < 10 ? '0' + minutes : minutes;
-      this.nowTime = `${ampm} ${hours}:${minutes}`;
-    } else {
-      hours = hours < 10 ? '0' + hours : hours;
-      minutes = minutes < 10 ? '0' + minutes : minutes;
-      this.nowTime = `${hours}:${minutes}`;
-    }
+    const date = new Date()
+    let hours = date.getHours()
+    let minutes = date.getMinutes()
+    hours = hours < 10 ? '0' + hours : hours
+    minutes = minutes < 10 ? '0' + minutes : minutes
+    this.nowTime = hours + ':' + minutes
   },
   parseVersion() {
-    const version = this.appVer;
-    const parts = version.split('.');
-    let mainVersion = '';
-    let versionTypeCode = '';
-    if (parts.length >= 3) {
-      mainVersion = parts.slice(0, 3).join('.');
-      if (parts.length > 3) {
-        versionTypeCode = parts[3];
-      } else if (parts[2].includes('RW') || parts[2].includes('BAND') || parts[2].includes('o62') || parts[2].includes('o66')) {
-        const thirdPart = parts[2];
-        if (thirdPart.includes('RW')) {
-          mainVersion = thirdPart.replace('RW', '');
-          versionTypeCode = 'RW';
-        } else if (thirdPart.includes('BAND10')) {
-          mainVersion = thirdPart.replace('BAND10', '');
-          versionTypeCode = 'BAND10';
-        } else if (thirdPart.includes('BAND')) {
-          mainVersion = thirdPart.replace('BAND', '');
-          versionTypeCode = 'BAND';
-        }
-      }
-    } else {
-      mainVersion = version;
-    }
-    this.displayVersion = mainVersion;
-    switch (versionTypeCode) {
-      case 'RW':
-        this.versionType = '红米手表版';
-        break;
-      case 'BAND10':
-        this.versionType = '米环10版';
-        break;
-      case 'BAND':
-        this.versionType = '米环Pro版';
-        break;
-      default:
-        this.versionType = '目遇手环版';
-        break;
-    }
+    const version = this.appVer || ''
+    const parts = version.split('.')
+    this.displayVersion = parts.length >= 3 ? parts.slice(0, 3).join('.') : version
+    this.versionType = '目遇手环版'
   }
 }
 </script>
