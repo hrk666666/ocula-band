@@ -28,16 +28,8 @@
         <text class="itemtext" static>系统设定</text>
         <img src="/common/images/enter.png" class="arrow" static/>
       </list-item>
-      <list-item class="item" @click="routeAbout" type="item">
-        <text class="itemtext" static>关于目遇</text>
-        <img src="/common/images/enter.png" class="arrow" static/>
-      </list-item>
-      <list-item class="item" @click="routeLibrary" type="item">
-        <text class="itemtext" static>返回游戏库</text>
-        <img src="/common/images/enter.png" class="arrow" static/>
-      </list-item>
-      <list-item class="item" @click="exitApp" type="item">
-        <text class="itemtext" static>退出游戏</text>
+      <list-item class="item" @click="routeDelete" type="item">
+        <text class="itemtext" static>删除游戏</text>
         <img src="/common/images/enter.png" class="arrow" static/>
       </list-item>
     </list>
@@ -170,6 +162,23 @@ export default {
       this.vibrateIfEnabled()
       router.push({uri: "/pages/game", params: { gameId: this.gameId || '__default__' }})
       this.navTimer = setTimeout(() => { this.isNavigating = false }, 2000)
+    })
+  },
+
+  routeDelete() {
+    if (this.isNavigating) return
+    this.showConfirmDialog("删除游戏", "将删除「" + (this.gameTitle || "本游戏") + "」及其全部存档，确定继续？", () => {
+      if (this.isNavigating) return
+      this.isNavigating = true
+      this.vibrateIfEnabled()
+      const gid = this.gameId || '__default__'
+      gameStorage.removeGameFiles(gid).then(() => {
+        prompt.showToast({message: "已删除"})
+        router.back()
+      }).catch(() => {
+        prompt.showToast({message: "删除失败"})
+        this.isNavigating = false
+      })
     })
   },
 
@@ -329,6 +338,7 @@ export default {
   background-color: #262626;
   border-radius: 44px;
   padding: 28px 24px;
+  flex-direction: column;
   align-items: center;
 }
 .confirm-title {
