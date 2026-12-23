@@ -43,26 +43,12 @@
         </div>
         <img src="/common/images/enter.png" style="width:40px;height: 40px;" static/>
       </list-item>
-      <list-item class="item" @click="routeAbout" type="item">
+      <list-item class="item" @click="routeDelete" type="item">
         <div class="item-content">
-          <text class="itemtext" static>关于目遇</text>
-          <text class="itemtext2" static>关于目遇</text>
+          <text class="itemtext" static>删除游戏</text>
+          <text class="itemtext2" static>删除本游戏及全部存档</text>
         </div>
-        <img src="/common/images/enter.png" style="width:40px;height: 40px;" static/>
-      </list-item>
-      <list-item class="item" @click="routeLibrary" type="item">
-        <div class="item-content">
-          <text class="itemtext" static>返回游戏库</text>
-          <text class="itemtext2" static>选择其他游戏</text>
-        </div>
-        <img src="/common/images/enter.png" style="width:40px;height: 40px;" static/>
-      </list-item>
-      <list-item class="item" @click="exitApp" type="item">
-        <div class="item-content">
-          <text class="itemtext" static>退出游戏</text>
-          <text class="itemtext2" static>关闭手环端</text>
-        </div>
-        <img src="/common/images/enter.png" style="width:40px;height: 40px;" static/>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
       </list-item>
     </list>
 
@@ -226,6 +212,23 @@ export default {
     })
   },
 
+  routeDelete() {
+    if (this.isNavigating) return
+    this.showConfirmDialog("删除游戏", "将删除「" + (this.gameTitle || "本游戏") + "」及其全部存档，确定继续？", () => {
+      if (this.isNavigating) return
+      this.isNavigating = true
+      this.vibrateIfEnabled()
+      const gid = this.gameId || '__default__'
+      gameStorage.removeGameFiles(gid).then(() => {
+        prompt.showToast({message: "已删除"})
+        router.back()
+      }).catch(() => {
+        prompt.showToast({message: "删除失败"})
+        this.isNavigating = false
+      })
+    })
+  },
+
   showConfirmDialog(title, message, action) {
     this.confirmTitle = title
     this.confirmMessage = message
@@ -371,6 +374,7 @@ export default {
   background-color: #262626;
   border-radius: 20px;
   padding: 20px 16px;
+  flex-direction: column;
   align-items: center;
 }
 .confirm-title {
