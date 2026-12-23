@@ -63,7 +63,7 @@
         <scroll scroll-y="true" class="scroll-view" id="dialogueScroll">
           <text
             class="typewriter-text"
-            style="font-size: {{ settings.textSize }}px; line-height: {{ settings.textSize * 1.3 }}px; font-weight: {{ settings.boldText ? 'bold' : 'normal' }};"
+            style="font-size: {{ settings.textSize }}px; line-height: {{ settings.textSize * 1.3 }}px; font-weight: {{ settings.boldText ? 'bold' : 'normal' }}; color: rgba(255,255,255,{{ (settings.textOpacity === undefined ? 100 : settings.textOpacity) / 100 }});"
           >
             {{ displayText }}
           </text>
@@ -250,7 +250,8 @@ export default {
       keepScreenOn: false,
       darkMode: false,
       lowBrightness: false,
-      vibration: true
+      vibration: true,
+      textOpacity: 100
     }
   },
 
