@@ -62,6 +62,12 @@
       "pages/settingsAuto": {
         "component": "settingsAuto"
       },
+      "pages/settingsOpacity": {
+        "component": "settingsOpacity"
+      },
+      "pages/settingsBrightness": {
+        "component": "settingsBrightness"
+      },
       "pages/data": {
         "component": "data"
       },

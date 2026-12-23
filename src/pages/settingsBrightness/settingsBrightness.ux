@@ -1,0 +1,127 @@
+<import name="number" src="../../components/number_choose/number_choose"></import>
+<template>
+  <div class="page" style="flex-direction: column;">
+    <div class="item">
+      <text static style="font-size: 22px;font-weight:bold;color: rgba(255, 255, 255, 0.6);text-align: center;margin-bottom: 24px;margin-top: 20px;">跟随系统亮度</text>
+      <img static src="/common/images/Switch_ON.png" style="width: 84px;height: 60px;" @click="toggleFollowSystem" if="{{followSystem}}"/>
+      <img static src="/common/images/Switch_OFF.png" style="width: 84px;height: 60px;" @click="toggleFollowSystem" else/>
+      <text style="font-size: 18px;font-weight:bold;color: white;width: 100%;text-align: center;">
+        {{followSystem ? 'ON' : 'OFF'}}
+      </text>
+    </div>
+    <number show="{{!followSystem}}" style="position: absolute; top: 365px;" max.static="255" min.static="20" step.static="5" unit.static="点" value="{{brightnessValue}}" @change="change" name.static="自定义亮度"></number>
+    <text style="position: absolute;top: 16px;width: 212px;line-height: 32px;font-weight:bold;font-size:18px;color:rgba(255,255,255,0.6);text-align:center;">
+      {{nowTime}}
+    </text>
+    <text static style="position: absolute;top: 36px;width: 212px;line-height: 42px;font-weight:bold;font-size:26px;color:white;text-align:center;">
+      屏幕亮度
+    </text>
+  </div>
+</template>
+<script>
+import router from '@system.router'
+import storage from '../../utils/storage.js'
+import brightness from '@system.brightness'
+import {SETTINGS_KEY} from '../../common/constants.js'
+
+const DEFAULT_BRIGHTNESS = 128;
+
+export default {
+  private: {
+    brightnessValue: DEFAULT_BRIGHTNESS,
+    followSystem: true,
+    nowTime: "00:00",
+    timer: null
+  },
+  updateTime() {
+    const date = new Date();
+    let hours = date.getHours();
+    let minutes = date.getMinutes();
+    hours = hours < 10 ? '0' + hours : hours;
+    minutes = minutes < 10 ? '0' + minutes : minutes;
+    this.nowTime = `${hours}:${minutes}`;
+  },
+  onInit() {
+    this.updateTime();
+    this.timer = setInterval(() => {
+      this.updateTime();
+    }, 1000);
+    storage.get({
+      key: SETTINGS_KEY,
+      success: (data) => {
+        if (!data) return;
+        try {
+          const parsed = JSON.parse(data);
+          if (parsed.brightnessFollowSystem !== undefined) this.followSystem = !!parsed.brightnessFollowSystem;
+          if (parsed.brightness) this.brightnessValue = parseInt(parsed.brightness);
+        } catch (e) {}
+        this.applyBrightness();
+      }
+    })
+  },
+  onDestroy() {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  },
+  applyBrightness() {
+    if (this.followSystem) return;
+    try {
+      brightness.setValue({ value: this.brightnessValue });
+    } catch (e) {}
+  },
+  toggleFollowSystem() {
+    this.followSystem = !this.followSystem;
+    this.save();
+    this.applyBrightness();
+  },
+  change(e) {
+    this.brightnessValue = e.detail.value;
+    this.save();
+    this.applyBrightness();
+  },
+  save() {
+    storage.get({
+      key: SETTINGS_KEY,
+      success: (data) => {
+        let settings = {};
+        try {
+          if (data) settings = JSON.parse(data);
+        } catch (e) {}
+        settings.brightness = this.brightnessValue;
+        settings.brightnessFollowSystem = this.followSystem;
+        storage.set({
+          key: SETTINGS_KEY,
+          value: JSON.stringify(settings)
+        });
+      }
+    })
+  },
+  back() {
+    this.save();
+    router.back();
+  }
+}
+</script>
+<style>
+.page {
+  width: 212px;
+  height: 520px;
+  background-color: #000000;
+}
+
+.item {
+  position: absolute;
+  left: 4px;
+  top: 82px;
+  width: 204px;
+  height: 282px;
+  border-radius: 26px;
+  flex-direction: column;
+  border: 3px solid #262626;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+</style>

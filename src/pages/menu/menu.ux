@@ -29,6 +29,13 @@
         </div>
         <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
       </list-item>
+      <list-item class="item" @click="routePush" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>游戏同步</text>
+          <text class="itemtext2" static>连接手机传输游戏</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
+      </list-item>
       <list-item class="item" @click="routeSetting" type="item">
         <div class="item-content">
           <text class="itemtext" static>系统设定</text>
@@ -38,8 +45,15 @@
       </list-item>
       <list-item class="item" @click="routeAbout" type="item">
         <div class="item-content">
-          <text class="itemtext" static>关于本篇</text>
+          <text class="itemtext" static>关于目遇</text>
           <text class="itemtext2" static>关于目遇</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
+      </list-item>
+      <list-item class="item" @click="routeLibrary" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>返回游戏库</text>
+          <text class="itemtext2" static>选择其他游戏</text>
         </div>
         <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
       </list-item>
@@ -261,6 +275,22 @@ export default {
     this.isNavigating = true
     this.vibrateIfEnabled()
     router.push({uri: "/pages/about"})
+    this.navTimer = setTimeout(() => { this.isNavigating = false }, 2000)
+  },
+
+  routePush() {
+    if (this.isNavigating) return
+    this.isNavigating = true
+    this.vibrateIfEnabled()
+    router.push({uri: "/pages/push"})
+    this.navTimer = setTimeout(() => { this.isNavigating = false }, 2000)
+  },
+
+  routeLibrary() {
+    if (this.isNavigating) return
+    this.isNavigating = true
+    this.vibrateIfEnabled()
+    router.back()
     this.navTimer = setTimeout(() => { this.isNavigating = false }, 2000)
   },
 
