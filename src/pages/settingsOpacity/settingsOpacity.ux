@@ -6,8 +6,9 @@
         文本预览文本预览文本预览文本预览文本预览文本预览文本预览文本预览文本预览文本预览文本预览
       </text>
     </div>
-    <number style="position: absolute; bottom: 6px;" max.static="100" min.static="10" step.static="5" unit.static="%" value="{{opacity}}" @change="change" name.static="当前亮度"></number>
+    <number style="position: absolute; bottom: 6px;" max.static="100" min.static="10" step.static="1" unit.static="%" value="{{opacity}}" @change="change" name.static="当前亮度"></number>
     <img static src="/common/images/back.png" @click="back" style="position: absolute;left: 6px;top: 6px;width: 72px;height: 72px;"/>
+    <img static src="/common/images/reset.png" @click="reset" style="position: absolute;left: 258px;top: 6px;width: 72px;height: 72px;"/>
     <text style="position: absolute;left: 78px;top: 7px;width: 180px;line-height: 32px;font-weight:bold;font-size:24px;color:rgba(255,255,255,0.6);text-align:center;">
       {{nowTime}}
     </text>
@@ -78,6 +79,10 @@ export default {
         });
       }
     })
+  },
+  reset() {
+    this.opacity = 100;
+    this.save();
   },
   back() {
     this.save();
