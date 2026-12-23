@@ -6,7 +6,7 @@
         文本预览文本预览文本预览文本预览文本预览文本预览文本预览文本预览文本预览
       </text>
     </div>
-    <number style="position: absolute; top: 365px;" max.static="100" min.static="10" step.static="5" unit.static="%" value="{{opacity}}" @change="change" name.static="当前亮度"></number>
+    <number style="position: absolute; top: 365px;" max.static="100" min.static="10" step.static="1" unit.static="%" value="{{opacity}}" @change="change" name.static="当前亮度"></number>
     <text style="position: absolute;top: 16px;width: 192px;line-height: 32px;font-weight:bold;font-size:18px;color:rgba(255,255,255,0.6);text-align:center;">
       {{nowTime}}
     </text>
