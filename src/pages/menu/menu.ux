@@ -20,12 +20,20 @@
         <text class="itemtext" static>后日谈</text>
         <img src="/common/images/enter.png" class="arrow" static/>
       </list-item>
+      <list-item class="item" @click="routePush" type="item">
+        <text class="itemtext" static>游戏同步</text>
+        <img src="/common/images/enter.png" class="arrow" static/>
+      </list-item>
       <list-item class="item" @click="routeSetting" type="item">
         <text class="itemtext" static>系统设定</text>
         <img src="/common/images/enter.png" class="arrow" static/>
       </list-item>
       <list-item class="item" @click="routeAbout" type="item">
-        <text class="itemtext" static>关于本篇</text>
+        <text class="itemtext" static>关于目遇</text>
+        <img src="/common/images/enter.png" class="arrow" static/>
+      </list-item>
+      <list-item class="item" @click="routeLibrary" type="item">
+        <text class="itemtext" static>返回游戏库</text>
         <img src="/common/images/enter.png" class="arrow" static/>
       </list-item>
       <list-item class="item" @click="exitApp" type="item">
@@ -189,6 +197,22 @@ export default {
     this.isNavigating = true
     this.vibrateIfEnabled()
     router.push({uri: "/pages/data", params: { gameId: this.gameId || '__default__' }})
+    this.navTimer = setTimeout(() => { this.isNavigating = false }, 2000)
+  },
+
+  routePush() {
+    if (this.isNavigating) return
+    this.isNavigating = true
+    this.vibrateIfEnabled()
+    router.push({uri: "/pages/push"})
+    this.navTimer = setTimeout(() => { this.isNavigating = false }, 2000)
+  },
+
+  routeLibrary() {
+    if (this.isNavigating) return
+    this.isNavigating = true
+    this.vibrateIfEnabled()
+    router.back()
     this.navTimer = setTimeout(() => { this.isNavigating = false }, 2000)
   },
 

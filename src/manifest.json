@@ -73,6 +73,12 @@
       },
       "pages/push": {
         "component": "push"
+      },
+      "pages/settingsOpacity": {
+        "component": "settingsOpacity"
+      },
+      "pages/settingsBrightness": {
+        "component": "settingsBrightness"
       }
     }
   },
