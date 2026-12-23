@@ -8,6 +8,13 @@
         </div>
         <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
       </list-item>
+      <list-item class="item" @click="routerTo('settingsOpacity')" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>字体亮度</text>
+          <text class="itemtext2" static>剧本文字透明度</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
+      </list-item>
       <list-item class="item" @click="routerTo('settingsSpeed')" type="item">
         <div class="item-content">
           <text class="itemtext" static>文字速度</text>
@@ -28,6 +35,13 @@
           <text class="itemtext2" static>开启粗体字体</text>
         </div>
         <img src="{{settings.boldText ? '/common/images/Switch_ON.png' : '/common/images/Switch_OFF.png'}}" style="width:32px;height: 24px;"/>
+      </list-item>
+      <list-item class="item" @click="routerTo('settingsBrightness')" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>屏幕亮度</text>
+          <text class="itemtext2" static>调整屏幕亮度</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
       </list-item>
       <list-item class="item" @click="toggleAutoSave" type="item">
         <div class="item-content">
@@ -57,6 +71,13 @@
         </div>
         <img src="{{settings.vibration ? '/common/images/Switch_ON.png' : '/common/images/Switch_OFF.png'}}" style="width:32px;height: 24px;"/>
       </list-item>
+      <list-item class="item" @click="resetSettings" type="item">
+        <div class="item-content">
+          <text class="itemtext" static>重置设置</text>
+          <text class="itemtext2" static>恢复默认设置</text>
+        </div>
+        <img src="/common/images/enter.png" style="width:32px;height: 32px;" static/>
+      </list-item>
     </list>
 
     <img static src="/common/images/hd.png" style="position: absolute;left: 0px;top: 0px;width: 192px;height: 82px;" />
@@ -69,6 +90,7 @@
 
 <script>
 import router from "@system.router"
+import prompt from "@system.prompt"
 import storage from "../../utils/storage.js"
 import {SETTINGS_KEY} from "../../common/constants.js"
 import {vibrateShort} from "../../common/vibrate.js"
@@ -86,7 +108,10 @@ export default {
       autoSave: true,
       keepScreenOn: false,
       lowBrightness: false,
-      vibration: true
+      vibration: true,
+      textOpacity: 100,
+      brightness: 128,
+      brightnessFollowSystem: true
     }
   },
 
@@ -167,6 +192,25 @@ export default {
     this.settings.vibration = !this.settings.vibration
     this.saveSettings()
     vibrateShort()
+  },
+
+  resetSettings() {
+    this.settings = {
+      textSpeed: 40,
+      textSize: 22,
+      autoPlayDelay: 500,
+      boldText: true,
+      autoSave: true,
+      keepScreenOn: false,
+      lowBrightness: false,
+      vibration: true,
+      textOpacity: 100,
+      brightness: 128,
+      brightnessFollowSystem: true
+    }
+    this.saveSettings()
+    vibrateShort()
+    prompt.showToast({ message: "已恢复默认设置" })
   },
 
   back() {
