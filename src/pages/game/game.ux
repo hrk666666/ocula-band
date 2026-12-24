@@ -10,7 +10,7 @@
     ontouchmove="pageTouchMove"
     ontouchend="pageTouchEnd"
   >
-    <image class="bg-image" style="left: {{ bgLeft }}px; top: {{ bgTop }}px; width: {{ bgW }}px; height: {{ bgH }}px" src="{ bgSrc }"></image>
+    <image class="bg-image" style="left: {{ bgLeft }}px; top: {{ bgTop }}px; width: {{ bgW }}px; height: {{ bgH }}px" src="{{ bgSrc }}"></image>
 
     <!-- 立绘三槽位（src 由内容包 resources 配置生成，见 resUri） -->
     <image
@@ -107,7 +107,7 @@
       <image
         class="bg-image"
         style="opacity: 0.4; left: {{ bgLeft }}px; top: {{ bgTop }}px; width: {{ bgW }}px; height: {{ bgH }}px"
-        src="{ bgSrc }"
+        src="{{ bgSrc }}"
       ></image>
 
       <div class="menu-container" @click="stopClick">
