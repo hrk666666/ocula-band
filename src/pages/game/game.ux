@@ -10,7 +10,7 @@
     ontouchmove="pageTouchMove"
     ontouchend="pageTouchEnd"
   >
-    <image class="bg-image" src="{{ bgSrc }}"></image>
+    <image class="bg-image" style="left: {{ bgLeft }}px; top: {{ bgTop }}px; width: {{ bgW }}px; height: {{ bgH }}px" src="{ bgSrc }"></image>
 
     <!-- 立绘三槽位（src 由内容包 resources 配置生成，见 resUri） -->
     <image
@@ -106,8 +106,8 @@
     <div class="menu-overlay" if="{{ showSwipeMenu }}">
       <image
         class="bg-image"
-        style="opacity: 0.4"
-        src="{{ bgSrc }}"
+        style="opacity: 0.4; left: {{ bgLeft }}px; top: {{ bgTop }}px; width: {{ bgW }}px; height: {{ bgH }}px"
+        src="{ bgSrc }"
       ></image>
 
       <div class="menu-container" @click="stopClick">
@@ -223,6 +223,19 @@ export default {
     autoSaveEnabled: true,
     lastAutoSaveAt: 0,
 
+    bgScreenW: 212,
+    bgScreenH: 520,
+    bgW: 364,
+    bgH: 520,
+    bgLeft: -76,
+    bgTop: 0,
+    bgDragStartX: 0,
+    bgDragStartY: 0,
+    bgDragStartLeft: 0,
+    bgDragStartTop: 0,
+    bgDragging: false,
+    bgDragResetTimer: null,
+
     pageTouched: false,
     pageMoved: false,
     pageLongTimer: null,
@@ -285,6 +298,7 @@ export default {
   //    （该竞态是部分设备"一进游戏就闪退"的主因：_rt 尚未就绪即被访问）
   //  - isInitialized 标志防止 onShow 重入导致重复加载 / 重复定时器
   onInit() {
+    this.initBgLayout()
     this.isInitialized = false
     this._booting = false
     if (typeof global !== 'undefined' && typeof global.runGC === 'function') {
@@ -581,6 +595,7 @@ export default {
   },
 
   handleScreenClick() {
+    if (this.bgDragging) return
     if (this.menuJustOpened) {
       this.menuJustOpened = false
       return
@@ -825,6 +840,7 @@ export default {
   },
 
   handleSwipe() {
+    if (this.bgDragging) return
     this.showSwipeMenu = true
     const now = new Date()
     this.currentTime =
@@ -845,7 +861,8 @@ export default {
     if (willAutoSave) {
       prompt.showToast({ message: "进度已自动保存" })
     }
-    router.replace({ uri: "pages/index" })
+    router.clear()
+    router.push({ uri: "pages/index" })
   },
 
   clearTimer() {
@@ -930,7 +947,26 @@ export default {
     vibrateShort()
   },
 
-  pageTouchStart() {
+  initBgLayout() {
+    // 背景源图统一 336x480，按 cover 等比缩放铺满屏幕，超出部分可拖动平移
+    const scale = Math.max(this.bgScreenW / 336, this.bgScreenH / 480)
+    this.bgW = Math.round(336 * scale)
+    this.bgH = Math.round(480 * scale)
+    this.bgLeft = Math.round((this.bgScreenW - this.bgW) / 2)
+    this.bgTop = Math.round((this.bgScreenH - this.bgH) / 2)
+  },
+
+  pageTouchStart(event) {
+    const touch = event && event.touches && event.touches[0]
+    this.bgDragStartX = touch ? touch.clientX : 0
+    this.bgDragStartY = touch ? touch.clientY : 0
+    this.bgDragStartLeft = this.bgLeft
+    this.bgDragStartTop = this.bgTop
+    this.bgDragging = false
+    if (this.bgDragResetTimer) {
+      clearTimeout(this.bgDragResetTimer)
+      this.bgDragResetTimer = null
+    }
     this.pageTouched = true
     this.pageMoved = false
     this.clearPageLongTimer()
@@ -948,12 +984,33 @@ export default {
     }, LONG_PRESS_DELAY)
   },
 
-  pageTouchMove() {
+  pageTouchMove(event) {
+    const touch = event && event.touches && event.touches[0]
+    const minLeft = this.bgScreenW - this.bgW
+    const minTop = this.bgScreenH - this.bgH
+    if (touch) {
+      const dx = touch.clientX - this.bgDragStartX
+      const dy = touch.clientY - this.bgDragStartY
+      if (!this.bgDragging && !this.showSwipeMenu && (Math.abs(dx) > 8 || Math.abs(dy) > 8) && (minLeft < 0 || minTop < 0)) {
+        this.bgDragging = true
+      }
+      if (this.bgDragging) {
+        if (minLeft < 0) this.bgLeft = Math.max(minLeft, Math.min(0, this.bgDragStartLeft + dx))
+        if (minTop < 0) this.bgTop = Math.max(minTop, Math.min(0, this.bgDragStartTop + dy))
+      }
+    }
     this.pageMoved = true
     this.clearPageLongTimer()
   },
 
   pageTouchEnd() {
+    if (this.bgDragging) {
+      // 延迟清零，避免随后的 @swipe / @click 误触菜单或推进对话
+      this.bgDragResetTimer = setTimeout(() => {
+        this.bgDragging = false
+        this.bgDragResetTimer = null
+      }, 200)
+    }
     this.pageTouched = false
     this.clearPageLongTimer()
   },
@@ -1054,6 +1111,7 @@ function normalizeSave(s) {
 
 .bg-image {
   position: absolute;
+  object-fit: contain;
   width: 212px;
   height: 520px;
   z-index: 1;
