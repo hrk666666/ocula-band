@@ -1,8 +1,8 @@
 {
   "package": "com.hrk.vn.band",
   "name": "目遇",
-  "versionName": "26.12.22.p67",
-  "versionCode": 261222,
+  "versionName": "26.12.28.p67",
+  "versionCode": 261228,
   "minPlatformVersion": 1100,
   "icon": "/common/logo.png",
   "deviceTypeList": [
